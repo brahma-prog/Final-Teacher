@@ -1,34 +1,37 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import novyaLogo from '../home/assets/NOVYA LOGO.png';
 
 const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t } = useTranslation();
 
   const menuItems = [
-    { id: 1, name: 'Dashboard', path: '/dashboard' },
-    { id: 2, name: 'Userlist', path: '/userlist' },
-    { id: 3, name: 'Attendance', path: '/attendance' },
-    { id: 4, name: 'Progress', path: '/progress' },
-    { id: 5, name: 'Grades', path: '/grades' },
+    { id: 1, name: t('Dashboard'), path: '/teacher/dashboard' },
+    { id: 2, name: t('Userlist'), path: '/teacher/userlist' },
+    { id: 3, name: t('Attendance'), path: '/teacher/attendance' },
+    { id: 4, name: t('Progress'), path: '/teacher/results' },
   ];
 
   const handleLogout = () => {
-    // Add logout logic here
     navigate('/');
   };
 
   const isActive = (path) => {
-    return location.pathname === path;
+    const currentPath = location.pathname.replace(/\/$/, '');
+    const targetPath = path.replace(/\/$/, '');
+    return currentPath === targetPath || currentPath.startsWith(targetPath + '/');
   };
 
   return (
     <div
       style={{
-        width: '250px',
+        width: '260px',
         height: '100vh',
-        backgroundColor: '#2D5D7B',
-        color: '#fff',
+        backgroundColor: '#FFFFFF',
+        color: '#2D5D7B',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
@@ -38,128 +41,108 @@ const Sidebar = () => {
         boxShadow: '2px 0 5px rgba(0,0,0,0.1)',
       }}
     >
-      {/* Header with Logo */}
+      {/* Reduced top header section */}
       <div
         style={{
-          padding: '20px',
-          borderBottom: '1px solid rgba(255,255,255,0.2)',
+          padding: '12px 16px',
+          borderBottom: '1px solid rgba(0, 0, 0, 0.1)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-start',
           gap: '10px',
+          cursor: 'pointer',
+          backgroundColor: '#F4F8FB',
+          minHeight: '80px',
         }}
+        onClick={() => navigate('/teacher/dashboard')}
       >
-        <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-          <img
-            src="/home/assets/logo.png"
-            alt="Novya Logo"
-            style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              objectFit: 'cover',
-              display: 'block',
-            }}
-            onError={(e) => {
-              e.target.style.display = 'none';
-              e.target.nextSibling.style.display = 'flex';
-            }}
-          />
-          <div
-            style={{
-              display: 'none',
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              backgroundColor: '#fff',
-              color: '#2D5D7B',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 'bold',
-              fontSize: '20px',
-            }}
-          >
-            <span>N</span>
-          </div>
-        </div>
+        <img
+          src={novyaLogo}
+          alt="Novya Logo"
+          style={{
+            width: '56px',
+            height: '46px',
+          
+          }}
+        />
         <h1
           style={{
-            fontSize: '20px',
-            fontWeight: '600',
+            fontSize: '18px',
+            fontWeight: '700',
+            color: '#2D5D7B',
             margin: 0,
-            color: '#fff',
+            letterSpacing: '1px',
           }}
         >
-          Novya
+          {t('NOVYA')}
         </h1>
       </div>
 
-      {/* Navigation Menu */}
-      <nav style={{ flexGrow: 1, overflowY: 'auto' }}>
-        <ul
-          style={{
-            listStyle: 'none',
-            padding: 0,
-            margin: 0,
-          }}
-        >
-          {menuItems.map((item) => (
-            <li key={item.id} style={{ marginBottom: '5px' }}>
-              <button
-                onClick={() => navigate(item.path)}
-                style={{
-                  width: '100%',
-                  background: 'none',
-                  border: 'none',
-                  textAlign: 'left',
-                  padding: '12px 20px',
-                  color: isActive(item.path) ? '#2D5D7B' : '#fff',
-                  backgroundColor: isActive(item.path)
-                    ? '#fff'
-                    : 'transparent',
-                  fontWeight: isActive(item.path) ? '600' : 'normal',
-                  borderLeft: isActive(item.path)
-                    ? '5px solid #A62D69'
-                    : '5px solid transparent',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease',
-                }}
-                onMouseEnter={(e) => {
-                  if (!isActive(item.path))
-                    e.target.style.backgroundColor = 'rgba(255,255,255,0.1)';
-                }}
-                onMouseLeave={(e) => {
-                  if (!isActive(item.path))
-                    e.target.style.backgroundColor = 'transparent';
-                }}
-              >
-                {item.name}
-                {isActive(item.path) && (
-                  <div
-                    style={{
-                      height: '2px',
-                      backgroundColor: '#A62D69',
-                      marginTop: '5px',
-                      borderRadius: '2px',
-                      width: '40%',
-                    }}
-                  ></div>
-                )}
-              </button>
-            </li>
-          ))}
+      {/* Navigation menu remains the same */}
+      <nav style={{ flexGrow: 1, overflowY: 'auto', backgroundColor: '#FFFFFF' }}>
+        <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          {menuItems.map((item) => {
+            const active = isActive(item.path);
+            return (
+              <li key={item.id} style={{ marginBottom: '5px' }}>
+                <button
+                  onClick={() => navigate(item.path)}
+                  style={{
+                    width: '100%',
+                    background: active ? '#2D5D7B' : 'transparent',
+                    border: 'none',
+                    textAlign: 'left',
+                    padding: '14px 20px',
+                    color: active ? '#FFFFFF' : '#222831',
+                    fontWeight: active ? '600' : 'normal',
+                    cursor: 'pointer',
+                    transition: 'all 0.3s ease',
+                    borderRadius: active ? '0 8px 8px 0' : '0',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!active) {
+                      e.target.style.backgroundColor = 'rgba(45, 93, 123, 0.1)';
+                      e.target.style.color = '#2D5D7B';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!active) {
+                      e.target.style.backgroundColor = 'transparent';
+                      e.target.style.color = '#222831';
+                    }
+                  }}
+                >
+                  <span>{item.name}</span>
+                  {active && (
+                    <div
+                      style={{
+                        height: '2px',
+                        marginTop: '6px',
+                        borderRadius: '2px',
+                        width: '40%',
+                      }}
+                    />
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </nav>
 
-      {/* Footer with Logout */}
+      {/* Footer remains the same */}
       <div
         style={{
           padding: '15px 20px',
-          borderTop: '1px solid rgba(255,255,255,0.2)',
+          borderTop: '1px solid rgba(0, 0, 0, 0.1)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-start',
           gap: '8px',
+          backgroundColor: '#F4F8FB',
         }}
       >
         <button
@@ -169,8 +152,8 @@ const Sidebar = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-start',
-            backgroundColor: '#A62D69',
-            color: '#fff',
+            backgroundColor: '#DC3545',
+            color: '#FFFFFF',
             border: 'none',
             padding: '10px 15px',
             borderRadius: '8px',
@@ -179,11 +162,11 @@ const Sidebar = () => {
             cursor: 'pointer',
             transition: 'background 0.3s ease',
           }}
-          onMouseEnter={(e) => (e.target.style.backgroundColor = '#912358')}
-          onMouseLeave={(e) => (e.target.style.backgroundColor = '#A62D69')}
+          onMouseEnter={(e) => (e.target.style.backgroundColor = '#b52b40')}
+          onMouseLeave={(e) => (e.target.style.backgroundColor = '#DC3545')}
         >
-          <span style={{ marginRight: '10px', fontSize: '18px' }}>🚪</span>
-          Logout
+          <span style={{ marginRight: '10px', fontSize: '18px' }}>←</span>
+          {t('logout')}
         </button>
       </div>
     </div>

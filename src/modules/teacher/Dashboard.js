@@ -1,884 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { studentService } from './Studentdetails';
 import { useTranslation } from 'react-i18next';
-import {
-  FiBell,          
-  FiSettings,
-  FiGlobe,        
-  FiMenu,
-  FiX
-} from 'react-icons/fi';
 import { HiOutlineUserCircle } from 'react-icons/hi2';
 
-// HeaderBar Component
-const HeaderBar = ({ 
-  selectedSection, 
-  onMobileMenuToggle, 
-  sections,
-  darkMode,
-  onThemeToggle,
-  parentName,
-  onProfileClick,
-  currentTime,
-  searchTerm,
-  onSearchChange
-}) => {
-  const [notifications, setNotifications] = useState([]);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [showLanguageDropdown, setShowLanguageDropdown] = useState(false);
-  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
+// Mock teacher service to replace studentService
+const teacherService = {
+  getStudents: () => [
+    { id: 1, name: 'John Doe', status: 'Active' },
+    { id: 2, name: 'Jane Smith', status: 'Active' },
+    { id: 3, name: 'Mike Johnson', status: 'Inactive' },
+    { id: 4, name: 'Sarah Wilson', status: 'Active' },
+    { id: 5, name: 'Tom Brown', status: 'Active' }
+  ],
   
-  const { t, i18n } = useTranslation();
-  const headerRef = useRef();
-
-  useEffect(() => {
-    const initialNotifications = [
-      { id: 1, title: t('notifications.newAssignment'), message: t('notifications.assignmentMessage'), time: t('notifications.hoursAgo', { count: 2 }), read: false },
-      { id: 2, title: t('notifications.progressReport'), message: t('notifications.progressMessage'), time: t('notifications.daysAgo', { count: 1 }), read: false },
-      { id: 3, title: t('notifications.parentMeeting'), message: t('notifications.meetingMessage'), time: t('notifications.daysAgo', { count: 2 }), read: false },
-      { id: 4, title: t('notifications.attendance'), message: t('notifications.attendanceMessage'), time: t('notifications.daysAgo', { count: 2 }), read: false },
-    ];
-    setNotifications(initialNotifications);
-    setUnreadNotificationsCount(initialNotifications.filter(n => !n.read).length);
-  }, [t, i18n.language]);
-
-  // Close dropdowns when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (headerRef.current && !headerRef.current.contains(event.target)) {
-        setShowNotifications(false);
-        setShowSettings(false);
-        setShowLanguageDropdown(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const formatTime = (date) => {
-    return date.toLocaleTimeString(i18n.language, {
-      hour12: true,
-      hour: 'numeric',
-      minute: '2-digit'
-    });
-  };
-
-  const getGreeting = () => {
-    const hour = currentTime.getHours();
-    if (hour < 12) return t('parentdashboard.greeting.morning');
-    if (hour < 17) return t('parentdashboard.greeting.afternoon');
-    return t('parentdashboard.greeting.evening');
-  };
-
-  const markNotificationAsRead = (id) => {
-    const updatedNotifications = notifications.map(notification =>
-      notification.id === id ? { ...notification, read: true } : notification
-    );
-    setNotifications(updatedNotifications);
-    setUnreadNotificationsCount(updatedNotifications.filter(n => !n.read).length);
-  };
-
-  const clearAllNotifications = () => {
-    setNotifications([]);
-    setUnreadNotificationsCount(0);
-  };
-
-  const languages = [
-    { code: 'en', name: 'English', nativeName: 'English' },
-    { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी' },
-    { code: 'te', name: 'Telugu', nativeName: 'తెలుగు' },
-    { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்' },
-    { code: 'kn', name: 'Kannada', nativeName: 'ಕನ್ನಡ' },
-    { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം' }
-  ];
-
-  const changeLanguage = (lng) => {
-    i18n.changeLanguage(lng);
-    setShowLanguageDropdown(false);
-    localStorage.setItem('preferredLanguage', lng);
-  };
-
-  const handleDropdownToggle = (dropdownType) => {
-    // Close all other dropdowns
-    setShowNotifications(dropdownType === 'notifications' ? !showNotifications : false);
-    setShowSettings(dropdownType === 'settings' ? !showSettings : false);
-    setShowLanguageDropdown(dropdownType === 'language' ? !showLanguageDropdown : false);
-  };
-
-  const currentSection = sections?.find(s => s.key === selectedSection);
-  const sectionLabel = currentSection?.label || t('dashboard.title');
-
-  return (
-    <header className="top-header" ref={headerRef}>
-      <div className="header-left">
-        <button
-          className="mobile-menu-btn"
-          onClick={onMobileMenuToggle}
-        >
-          <FiMenu />
-        </button>
-        <div className="header-title">
-          <h1>{sectionLabel}</h1>
-          <p>{getGreeting()}! {t('parentdashboard.welcome')}</p>
-        </div>
-      </div>
-     
-      <div className="header-right">
-        {/* Search Bar */}
-        <div className="search-container">
-          <input
-            type="text"
-            placeholder={t('common.searchPlaceholder')}
-            value={searchTerm}
-            onChange={onSearchChange}
-            className="search-input"
-          />
-          <span className="search-icon">🔍</span>
-        </div>
-
-        <div className="time-display">
-          <div className="current-time">{formatTime(currentTime)}</div>
-          <div className="current-date">
-            {currentTime.toLocaleDateString(i18n.language, { 
-              weekday: 'long', 
-              month: 'short', 
-              day: 'numeric' 
-            })}
-          </div>
-        </div>
-
-        <div className="header-actions">
-          {/* Language Selector */}
-          <div className="language-container">
-            <button
-              className="action-btn"
-              onClick={() => handleDropdownToggle('language')}
-              aria-label={t('common.language')}
-            >
-              <FiGlobe />
-            </button>
-
-            {showLanguageDropdown && (
-              <div className="language-dropdown">
-                <div className="dropdown-header">
-                  <h3>{t('common.language')}</h3>
-                  <button
-                    className="close-dropdown-btn"
-                    onClick={() => setShowLanguageDropdown(false)}
-                    aria-label={t('common.close')}
-                  >
-                    <FiX />
-                  </button>
-                </div>
-                <div className="language-options">
-                  {languages.map(lang => (
-                    <button
-                      key={lang.code}
-                      className={`language-option ${i18n.language === lang.code ? 'active' : ''}`}
-                      onClick={() => changeLanguage(lang.code)}
-                    >
-                      <span className="language-native">{lang.nativeName}</span>
-                      <span className="language-name">({lang.name})</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Notifications */}
-          <div className="notification-container">
-            <button
-              className="action-btn"
-              onClick={() => handleDropdownToggle('notifications')}
-              aria-label={t('common.notifications')}
-            >
-              <FiBell />
-              {unreadNotificationsCount > 0 && (
-                <span className="notification-badge">{unreadNotificationsCount}</span>
-              )}
-            </button>
-
-            {showNotifications && (
-              <div className="notification-dropdown">
-                <div className="dropdown-header">
-                  <h3>{t('common.notifications')}</h3>
-                  <div className="header-actions-right">
-                    <button
-                      className="clear-all-btn"
-                      onClick={clearAllNotifications}
-                    >
-                      {t('common.clearAll')}
-                    </button>
-                    <button
-                      className="close-dropdown-btn"
-                      onClick={() => setShowNotifications(false)}
-                      aria-label={t('common.close')}
-                    >
-                      <FiX />
-                    </button>
-                  </div>
-                </div>
-                <div className="notification-list">
-                  {notifications.length > 0 ? (
-                    notifications.map(notification => (
-                      <div
-                        key={notification.id}
-                        className={`notification-item ${notification.read ? 'read' : 'unread'}`}
-                        onClick={() => markNotificationAsRead(notification.id)}
-                      >
-                        <div className="notification-content">
-                          <h4>{notification.title}</h4>
-                          <p>{notification.message}</p>
-                          <span className="notification-time">{notification.time}</span>
-                        </div>
-                        {!notification.read && <div className="unread-dot"></div>}
-                      </div>
-                    ))
-                  ) : (
-                    <p className="no-notifications">{t('common.noNotifications')}</p>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-         
-          {/* Settings */}
-          <div className="settings-container">
-            <button
-              className="action-btn"
-              onClick={() => handleDropdownToggle('settings')}
-              aria-label={t('common.settings')}
-            >
-              <FiSettings />
-            </button>
-           
-            {showSettings && (
-              <div className="settings-dropdown">
-                <div className="dropdown-header">
-                  <h3>{t('common.settings')}</h3>
-                  <button
-                    className="close-dropdown-btn"
-                    onClick={() => setShowSettings(false)}
-                    aria-label={t('common.close')}
-                  >
-                    <FiX />
-                  </button>
-                </div>
-               
-                <div className="settings-option">
-                  <div className="settings-label">
-                    <span>{t('common.theme')}</span>
-                  </div>
-                  <div className="theme-toggle">
-                    <span>{darkMode ? t('common.darkMode') : t('common.lightMode')}</span>
-                    <label className="switch">
-                      <input
-                        type="checkbox"
-                        checked={darkMode}
-                        onChange={onThemeToggle}
-                      />
-                      <span className="slider"></span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-         
-          {/* User Profile */}
-          <div
-            className="user-profile"
-            onClick={onProfileClick}
-            role="button"
-            tabIndex={0}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                onProfileClick();
-              }
-            }}
-          >
-            <HiOutlineUserCircle className="profile-avatar" />
-            <div className="profile-info">
-              <span className="profile-name">{parentName}</span>
-              <span className="profile-role">{t('common.role')}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <style jsx>{`
-        .top-header {
-          background: #ffffff;
-          border-bottom: 1px solid #e2e8f0;
-          padding: 1.5rem 2rem;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          position: sticky;
-          top: 0;
-          z-index: 100;
-          backdrop-filter: blur(10px);
-        }
-
-        .dark-mode .top-header {
-          background: #1e293b;
-          border-bottom: 1px solid #334155;
-        }
-
-        .header-left {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-        }
-
-        .header-title h1 {
-          font-size: 1.75rem;
-          font-weight: 800;
-          margin: 0;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-        }
-
-        .header-title p {
-          font-size: 0.9rem;
-          color: #64748b;
-          margin: 0.25rem 0 0 0;
-        }
-
-        .dark-mode .header-title p {
-          color: #94a3b8;
-        }
-
-        .header-right {
-          display: flex;
-          align-items: center;
-          gap: 1.5rem;
-        }
-
-        .search-container {
-          position: relative;
-          display: flex;
-          align-items: center;
-          width: 280px;
-        }
-
-        .search-input {
-          padding: 12px 40px 12px 16px;
-          border: 1px solid #e2e8f0;
-          border-radius: 8px;
-          font-size: 14px;
-          width: 100%;
-          background-color: #ffffff;
-          box-sizing: border-box;
-          transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .search-input:focus {
-          border-color: #2D5D7B;
-          box-shadow: 0 0 0 3px rgba(45, 93, 123, 0.1);
-          outline: none;
-        }
-
-        .dark-mode .search-input {
-          background-color: #334155;
-          border-color: #475569;
-          color: #e2e8f0;
-        }
-
-        .search-icon {
-          position: absolute;
-          right: 12px;
-          color: #B0BEC5;
-          font-size: 16px;
-        }
-
-        .time-display {
-          text-align: right;
-          padding: 0.75rem 1rem;
-          background: #f8fafc;
-          border-radius: 12px;
-          border: 1px solid #e2e8f0;
-        }
-
-        .dark-mode .time-display {
-          background: #334155;
-          border: 1px solid #475569;
-        }
-
-        .current-time {
-          font-size: 1rem;
-          font-weight: 700;
-          color: #1e293b;
-        }
-
-        .dark-mode .current-time {
-          color: #e2e8f0;
-        }
-
-        .current-date {
-          font-size: 0.75rem;
-          color: #64748b;
-          margin-top: 2px;
-        }
-
-        .dark-mode .current-date {
-          color: #94a3b8;
-        }
-
-        .header-actions {
-          display: flex;
-          align-items: center;
-          gap: 1rem;
-          position: relative;
-        }
-
-        .action-btn {
-          width: 42px;
-          height: 42px;
-          border-radius: 10px;
-          border: 1px solid #e2e8f0;
-          background: #ffffff;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          position: relative;
-        }
-
-        .dark-mode .action-btn {
-          background: #334155;
-          border: 1px solid #475569;
-          color: #e2e8f0;
-        }
-
-        .action-btn:hover {
-          background: #f8fafc;
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .dark-mode .action-btn:hover {
-          background: #475569;
-        }
-
-        .notification-badge {
-          position: absolute;
-          top: -6px;
-          right: -6px;
-          background: #ef4444;
-          color: white;
-          font-size: 0.7rem;
-          padding: 2px 6px;
-          border-radius: 10px;
-          font-weight: 600;
-        }
-
-        .user-profile {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          padding: 0.5rem 1rem;
-          background: #f8fafc;
-          border-radius: 12px;
-          border: 1px solid #e2e8f0;
-          cursor: pointer;
-        }
-
-        .dark-mode .user-profile {
-          background: #334155;
-          border: 1px solid #475569;
-        }
-
-        .profile-avatar {
-          width: 36px;
-          height: 36px;
-          border-radius: 50%;
-          object-fit: cover;
-        }
-
-        .profile-name {
-          font-weight: 600;
-          font-size: 0.9rem;
-          display: block;
-          color: #1e293b;
-        }
-
-        .dark-mode .profile-name {
-          color: #e2e8f0;
-        }
-
-        .profile-role {
-          font-size: 0.75rem;
-          color: #64748b;
-        }
-
-        .dark-mode .profile-role {
-          color: #94a3b8;
-        }
-
-        /* Dropdown Styles */
-        .notification-container, .settings-container, .language-container {
-          position: relative;
-        }
-
-        .notification-dropdown, .settings-dropdown, .language-dropdown {
-          position: absolute;
-          top: 100%;
-          right: 0;
-          background: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 12px;
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-          z-index: 1000;
-          margin-top: 10px;
-        }
-
-        .notification-dropdown {
-          width: 320px;
-          padding: 1rem;
-        }
-
-        .settings-dropdown {
-          width: 280px;
-          padding: 1rem;
-        }
-
-        .language-dropdown {
-          width: 200px;
-          padding: 1rem;
-        }
-
-        .dark-mode .notification-dropdown,
-        .dark-mode .settings-dropdown,
-        .dark-mode .language-dropdown {
-          background: #1e293b;
-          border: 1px solid #334155;
-        }
-
-        .dropdown-header {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          margin-bottom: 1rem;
-          padding-bottom: 0.5rem;
-          border-bottom: 1px solid #e2e8f0;
-        }
-
-        .dark-mode .dropdown-header {
-          border-bottom: 1px solid #334155;
-        }
-
-        .header-actions-right {
-          display: flex;
-          gap: 0.5rem;
-          align-items: center;
-        }
-
-        .clear-all-btn {
-          background: transparent;
-          border: none;
-          color: #64748b;
-          font-size: 0.8rem;
-          cursor: pointer;
-          transition: color 0.2s ease;
-        }
-
-        .clear-all-btn:hover {
-          color: #1e293b;
-        }
-
-        .dark-mode .clear-all-btn:hover {
-          color: #e2e8f0;
-        }
-
-        .close-dropdown-btn {
-          background: transparent;
-          border: none;
-          cursor: pointer;
-          color: #64748b;
-          font-size: 1.2rem;
-          line-height: 1;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 0;
-          transition: color 0.2s ease;
-        }
-
-        .close-dropdown-btn:hover {
-          color: #1e293b;
-        }
-
-        .dark-mode .close-dropdown-btn:hover {
-          color: #e2e8f0;
-        }
-
-        .notification-list {
-          max-height: 300px;
-          overflow-y: auto;
-        }
-
-        .notification-item {
-          display: flex;
-          justify-content: space-between;
-          padding: 0.5rem 0;
-          border-bottom: 1px solid #e2e8f0;
-          cursor: pointer;
-          transition: background 0.2s ease;
-        }
-
-        .dark-mode .notification-item {
-          border-bottom: 1px solid #334155;
-        }
-
-        .notification-item:hover {
-          background: #f1f5f9;
-        }
-
-        .dark-mode .notification-item:hover {
-          background: #334155;
-        }
-
-        .notification-item.unread {
-          font-weight: 600;
-        }
-
-        .notification-content h4 {
-          margin: 0 0 0.2rem 0;
-          font-size: 0.9rem;
-        }
-
-        .notification-content p {
-          margin: 0 0 0.3rem 0;
-          font-size: 0.8rem;
-          color: #64748b;
-        }
-
-        .dark-mode .notification-content p {
-          color: #94a3b8;
-        }
-
-        .notification-time {
-          font-size: 0.7rem;
-          color: #94a3b8;
-        }
-
-        .dark-mode .notification-time {
-          color: #cbd5e1;
-        }
-
-        .unread-dot {
-          width: 10px;
-          height: 10px;
-          background: #ef4444;
-          border-radius: 50%;
-          align-self: center;
-          margin-left: 0.5rem;
-        }
-
-        .no-notifications {
-          text-align: center;
-          font-size: 0.85rem;
-          color: #64748b;
-          padding: 1rem 0;
-        }
-
-        .dark-mode .no-notifications {
-          color: #94a3b8;
-        }
-
-        .settings-option {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 1rem;
-        }
-
-        .settings-label {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          font-weight: 600;
-          color: #1e293b;
-        }
-
-        .dark-mode .settings-label {
-          color: #e2e8f0;
-        }
-
-        .theme-toggle {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          font-size: 0.85rem;
-          color: #64748b;
-        }
-
-        .dark-mode .theme-toggle {
-          color: #94a3b8;
-        }
-
-        .switch {
-          position: relative;
-          display: inline-block;
-          width: 40px;
-          height: 22px;
-        }
-
-        .switch input {
-          opacity: 0;
-          width: 0;
-          height: 0;
-        }
-
-        .slider {
-          position: absolute;
-          cursor: pointer;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background-color: #ccc;
-          transition: 0.4s;
-          border-radius: 22px;
-        }
-
-        .slider:before {
-          position: absolute;
-          content: "";
-          height: 18px;
-          width: 18px;
-          left: 2px;
-          bottom: 2px;
-          background-color: white;
-          transition: 0.4s;
-          border-radius: 50%;
-        }
-
-        input:checked + .slider {
-          background-color: #667eea;
-        }
-
-        input:checked + .slider:before {
-          transform: translateX(18px);
-        }
-
-        .language-options {
-          display: flex;
-          flex-direction: column;
-          gap: 0.5rem;
-        }
-
-        .language-option {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 0.75rem;
-          border: none;
-          background: transparent;
-          border-radius: 8px;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          text-align: left;
-          width: 100%;
-        }
-
-        .language-option:hover {
-          background: #f1f5f9;
-        }
-
-        .dark-mode .language-option:hover {
-          background: #334155;
-        }
-
-        .language-option.active {
-          background: #667eea;
-          color: white;
-        }
-
-        .language-native {
-          font-weight: 600;
-          font-size: 0.9rem;
-        }
-
-        .language-name {
-          font-size: 0.8rem;
-          opacity: 0.8;
-        }
-
-        .mobile-menu-btn {
-          background: #f1f5f9;
-          border: none;
-          width: 42px;
-          height: 42px;
-          border-radius: 10px;
-          display: none;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: all 0.2s ease;
-          color: #1e293b;
-          font-size: 1.2rem;
-        }
-
-        .dark-mode .mobile-menu-btn {
-          background: #334155;
-          color: #e2e8f0;
-        }
-
-        .mobile-menu-btn:hover {
-          background: #e2e8f0;
-          transform: scale(1.05);
-        }
-
-        .dark-mode .mobile-menu-btn:hover {
-          background: #475569;
-        }
-
-        @media (max-width: 768px) {
-          .top-header {
-            padding: 1rem;
-            flex-direction: column;
-            gap: 1rem;
-          }
-
-          .header-left, .header-right {
-            width: 100%;
-          }
-
-          .header-right {
-            justify-content: space-between;
-          }
-
-          .search-container {
-            width: 200px;
-          }
-
-          .time-display {
-            display: none;
-          }
-
-          .mobile-menu-btn {
-            display: flex;
-          }
-
-          .user-profile .profile-info {
-            display: none;
-          }
-
-          .notification-dropdown, .settings-dropdown, .language-dropdown {
-            width: 280px;
-            right: -1rem;
-          }
-        }
-      `}</style>
-    </header>
-  );
+  getStudentPerformance: (studentId) => ({
+    overallPercentage: Math.floor(Math.random() * 30) + 70
+  })
 };
 
 // Color variables
@@ -894,14 +30,14 @@ const colors = {
   warning: '#FFC107',
   danger: '#DC3545',
   info: '#4DD0E1',
-  muted: '#B0BEC5',
+  muted: '#000000', // Changed from #B0BEC5 to black
   white: '#FFFFFF',
   borderColor: 'rgba(0, 0, 0, 0.1)'
 };
 
 // Chart Components
 const BarChart = ({ data, title, color = colors.primary }) => {
-  // Fix: Add null check for data
+  const { t } = useTranslation();
   const safeData = data || [];
   const maxValue = safeData.length > 0 ? Math.max(...safeData.map(item => item.value)) : 0;
   
@@ -920,7 +56,7 @@ const BarChart = ({ data, title, color = colors.primary }) => {
         color: colors.dark,
         fontSize: '16px',
         fontWeight: '600'
-      }}>{title}</h4>
+      }}>{t(title)}</h4>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {safeData.length > 0 ? (
           safeData.map((item, index) => (
@@ -930,7 +66,7 @@ const BarChart = ({ data, title, color = colors.primary }) => {
                 fontSize: '12px',
                 color: colors.dark,
                 fontWeight: '500'
-              }}>{item.label}</div>
+              }}>{t(item.label)}</div>
               <div style={{ flex: 1, display: 'flex', alignItems: 'center' }}>
                 <div 
                   style={{
@@ -962,7 +98,7 @@ const BarChart = ({ data, title, color = colors.primary }) => {
             padding: '20px',
             fontSize: '14px'
           }}>
-            No data available
+            {t('noDataAvailable')}
           </div>
         )}
       </div>
@@ -972,7 +108,6 @@ const BarChart = ({ data, title, color = colors.primary }) => {
 
 const PieChart = ({ data, title }) => {
   const { t } = useTranslation();
-  // Fix: Add null check for data
   const safeData = data || [];
   const total = safeData.reduce((sum, item) => sum + item.value, 0);
   let currentAngle = 0;
@@ -992,7 +127,7 @@ const PieChart = ({ data, title }) => {
         color: colors.dark,
         fontSize: '16px',
         fontWeight: '600'
-      }}>{title}</h4>
+      }}>{t(title)}</h4>
       <div style={{ 
         position: 'relative', 
         width: '200px', 
@@ -1044,7 +179,7 @@ const PieChart = ({ data, title }) => {
             color: colors.muted,
             fontSize: '14px'
           }}>
-            No data
+            {t('noDataAvailable')}
           </div>
         )}
         <div style={{
@@ -1062,7 +197,7 @@ const PieChart = ({ data, title }) => {
           <div style={{ 
             fontSize: '12px',
             color: colors.muted
-          }}>{t('performance.total')}</div>
+          }}>{t('total')}</div>
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -1087,7 +222,7 @@ const PieChart = ({ data, title }) => {
                 <span style={{ 
                   fontSize: '12px',
                   color: colors.dark
-                }}>{item.label}</span>
+                }}>{t(item.label)}</span>
               </div>
               <span style={{ 
                 fontSize: '12px',
@@ -1103,7 +238,7 @@ const PieChart = ({ data, title }) => {
             padding: '10px',
             fontSize: '14px'
           }}>
-            No data available
+            {t('noDataAvailable')}
           </div>
         )}
       </div>
@@ -1139,7 +274,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
   const [showProfile, setShowProfile] = useState(false);
 
   // Initialize i18n for translation
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   useEffect(() => {
     loadDashboardData();
@@ -1166,14 +301,14 @@ const Dashboard = ({ onNavigateToAttendance }) => {
   };
 
   const loadDashboardData = () => {
-    const students = studentService.getStudents();
+    const students = teacherService.getStudents();
     const activeStudents = students.filter(s => s.status === 'Active').length;
     
     let totalPerformance = 0;
     let studentsWithPerformance = 0;
     
     students.forEach(student => {
-      const performance = studentService.getStudentPerformance(student.id);
+      const performance = teacherService.getStudentPerformance(student.id);
       if (performance.overallPercentage > 0) {
         totalPerformance += performance.overallPercentage;
         studentsWithPerformance++;
@@ -1197,40 +332,39 @@ const Dashboard = ({ onNavigateToAttendance }) => {
     });
 
     setQuickStats([
-      { label: t('dashboard.quizCompleted'), value: '45', change: '+12%', trend: 'up' },
-      { label: t('dashboard.mockTests'), value: '23', change: '+5%', trend: 'up' },
-      { label: t('dashboard.assignments'), value: '67', change: '+8%', trend: 'up' },
-      { label: t('dashboard.pendingReviews'), value: '8', change: '-2%', trend: 'down' }
+      { label: 'quizCompleted', value: '45', change: '+12%', trend: 'up' },
+      { label: 'mockTests', value: '23', change: '+5%', trend: 'up' },
+      { label: 'assignments', value: '67', change: '+8%', trend: 'up' },
+      { label: 'pendingReviews', value: '8', change: '-2%', trend: 'down' }
     ]);
 
-    // Fix: Initialize subjectPerformance with actual data
     setChartData({
       performanceDistribution: [
-        { label: t('performance.excellent'), value: 8, color: colors.primary },
-        { label: t('performance.good'), value: 12, color: colors.secondary },
-        { label: t('performance.average'), value: 18, color: colors.info },
-        { label: t('performance.needsImprovement'), value: 7, color: colors.accent }
+        { label: 'excellent', value: 8, color: colors.primary },
+        { label: 'good', value: 12, color: colors.secondary },
+        { label: 'average', value: 18, color: colors.info },
+        { label: 'needsImprovement', value: 7, color: colors.accent }
       ],
-      subjectPerformance: [ // Added missing subjectPerformance data
-        { label: t('subjects.mathematics'), value: 85 },
-        { label: t('subjects.physics'), value: 78 },
-        { label: t('subjects.chemistry'), value: 82 },
-        { label: t('subjects.biology'), value: 75 },
-        { label: t('subjects.english'), value: 88 }
+      subjectPerformance: [
+        { label: 'mathematics', value: 85 },
+        { label: 'physics', value: 78 },
+        { label: 'chemistry', value: 82 },
+        { label: 'biology', value: 75 },
+        { label: 'english', value: 88 }
       ],
       assessmentTypes: [
-        { label: t('assessmentTypes.quizzes'), value: 45, color: colors.primary },
-        { label: t('assessmentTypes.mockTests'), value: 23, color: colors.secondary },
-        { label: t('assessmentTypes.assignments'), value: 67, color: colors.info },
-        { label: t('assessmentTypes.projects'), value: 12, color: colors.accent }
+        { label: 'quizzes', value: 45, color: colors.primary },
+        { label: 'mockTests', value: 23, color: colors.secondary },
+        { label: 'assignments', value: 67, color: colors.info },
+        { label: 'projects', value: 12, color: colors.accent }
       ],
       studentProgress: [
-        { label: 'Week 1', value: 65 },
-        { label: 'Week 2', value: 72 },
-        { label: 'Week 3', value: 78 },
-        { label: 'Week 4', value: 82 },
-        { label: 'Week 5', value: 85 },
-        { label: 'Week 6', value: 87 }
+        { label: 'week 1', value: 65 },
+        { label: 'week 2', value: 72 },
+        { label: 'week 3', value: 78 },
+        { label: 'week 4', value: 82 },
+        { label: 'week 5', value: 85 },
+        { label: 'week 6', value: 87 }
       ]
     });
 
@@ -1238,36 +372,36 @@ const Dashboard = ({ onNavigateToAttendance }) => {
       { 
         id: 1, 
         type: 'quiz', 
-        message: `${t('subjects.mathematics')} ${t('activityTypes.quiz')} ${t('dashboard.completed')} by John Smith`, 
-        time: t('time.minutesAgo', { count: 10 }),
+        message: t('mathematicsQuizCompleted'), 
+        time: `10 ${t('minutesAgo')}`,
         score: '85%'
       },
       { 
         id: 2, 
         type: 'communication', 
-        message: `New message from Sarah Johnson's parent`, 
-        time: t('time.minutesAgo', { count: 25 }),
+        message: t('newMessageFromParent'), 
+        time: `25 ${t('minutesAgo')}`,
         priority: 'high'
       },
       { 
         id: 3, 
         type: 'attendance', 
-        message: 'Michael Brown marked absent today', 
-        time: t('time.hoursAgo', { count: 1 }),
+        message: t('studentMarkedAbsent'), 
+        time: `1 ${t('hourAgo')}`,
         action: 'notify'
       },
       { 
         id: 4, 
         type: 'performance', 
-        message: `Emily Davis improved in ${t('subjects.physics')} mock test`, 
-        time: t('time.hoursAgo', { count: 2 }),
+        message: t('studentImprovedPerformance'), 
+        time: `2 ${t('hoursAgo')}`,
         improvement: '+15%' 
       },
       { 
         id: 5, 
         type: 'system', 
-        message: 'Weekly performance report generated', 
-        time: t('time.hoursAgo', { count: 3 }),
+        message: t('weeklyReportGenerated'), 
+        time: `3 ${t('hoursAgo')}`,
         action: 'view'
       }
     ]);
@@ -1353,35 +487,155 @@ const Dashboard = ({ onNavigateToAttendance }) => {
     return 'repeat(2, 1fr)';
   };
 
-  const sections = [
-    { key: 'dashboard', label: t('dashboard.title') }
-  ];
-
   return (
     <div className={`dashboard-container ${darkMode ? 'dark-mode' : ''}`} style={{
       minHeight: '100vh',
       backgroundColor: darkMode ? '#0f172a' : colors.light,
       fontFamily: 'Arial, sans-serif'
     }}>
-      {/* Header Bar */}
-      <HeaderBar
-        selectedSection="dashboard"
-        onMobileMenuToggle={handleMobileMenuToggle}
-        sections={sections}
-        darkMode={darkMode}
-        onThemeToggle={handleThemeToggle}
-        parentName="Teacher"
-        onProfileClick={handleProfileClick}
-        currentTime={currentTime}
-        searchTerm={searchTerm}
-        onSearchChange={handleSearchChange}
-      />
+      {/* 90px gap from top bar */}
+      <div style={{ height: '30px' }}></div>
+      
+      {/* Hero Card Section */}
+      <div style={{
+        padding: isMobile ? '16px' : '24px',
+        paddingBottom: '0',
+        backgroundColor: darkMode ? '#0f172a' : colors.light,
+        width: '100%',
+        boxSizing: 'border-box'
+      }}>
+        <div style={{
+          backgroundColor: '#F8FAFC',
+          borderRadius: '16px',
+          padding: isMobile ? '30px 20px' : '40px',
+          color: colors.dark,
+          boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+          position: 'relative',
+          overflow: 'hidden',
+          marginBottom: '32px',
+          border: '1px solid #E2E8F0'
+        }}>
+          <div style={{
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: isMobile ? '24px' : '40px'
+          }}>
+            {/* Text Content */}
+            <div style={{
+              flex: 1,
+              maxWidth: isMobile ? '100%' : '500px'
+            }}>
+              <h1 style={{
+                margin: '0 0 12px 0',
+                fontSize: isMobile ? '24px' : '32px',
+                fontWeight: '700',
+                lineHeight: '1.2',
+                color: colors.dark
+              }}>
+                Welcome back, Teacher!
+              </h1>
+              <p style={{
+                margin: '0 0 24px 0',
+                fontSize: isMobile ? '14px' : '16px',
+                color: colors.muted,
+                lineHeight: '1.5',
+                opacity: 0.8
+              }}>
+                Monitor your child's academic progress, track attendance, and stay updated with school activities all in one place.
+              </p>
+              <div style={{
+                display: 'flex',
+                flexDirection: isMobile ? 'column' : 'row',
+                gap: '12px',
+                alignItems: isMobile ? 'stretch' : 'center'
+              }}>
+                <button style={{
+                  padding: '12px 24px',
+                  backgroundColor: colors.primary,
+                  color: colors.white,
+                  border: 'none',
+                  borderRadius: '8px',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease',
+                  flex: isMobile ? 'none' : '0 0 auto'
+                }}
+                onMouseOver={(e) => {
+                  e.target.style.transform = 'translateY(-2px)';
+                  e.target.style.boxShadow = '0 6px 20px rgba(45, 93, 123, 0.3)';
+                }}
+                onMouseOut={(e) => {
+                  e.target.style.transform = 'translateY(0)';
+                  e.target.style.boxShadow = 'none';
+                }}
+                >
+                  View Progress
+                </button>
+                <button style={{
+                  padding: '12px 24px',
+                  backgroundColor: 'transparent',
+                  color: colors.primary,
+                  border: `2px solid ${colors.primary}`,
+                  borderRadius: '8px',
+                  fontSize: '14px',
+                  fontWeight: '600',
+                  cursor: 'pointer',
+                  transition: 'all 0.3s ease',
+                  flex: isMobile ? 'none' : '0 0 auto'
+                }}
+                onMouseOver={(e) => {
+                  e.target.style.backgroundColor = colors.primaryLight;
+                }}
+                onMouseOut={(e) => {
+                  e.target.style.backgroundColor = 'transparent';
+                }}
+                >
+                  View Reports
+                </button>
+              </div>
+            </div>
+
+            {/* Image Section */}
+            <div style={{
+              flex: isMobile ? '0 0 auto' : '0 0 300px',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center'
+            }}>
+              <div style={{
+                width: isMobile ? '200px' : '300px',
+                height: isMobile ? '150px' : '200px',
+                backgroundColor: '#E2E8F0',
+                borderRadius: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+                border: '2px dashed #CBD5E1'
+              }}>
+                <div style={{
+                  textAlign: 'center',
+                  color: '#64748B',
+                  fontSize: '14px',
+                  fontWeight: '500'
+                }}>
+                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>📊</div>
+                  Parent Dashboard Overview
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Main Dashboard Content */}
       <div style={{
         padding: isMobile ? '16px' : '24px',
         backgroundColor: darkMode ? '#0f172a' : colors.light,
-        minHeight: 'calc(100vh - 80px)',
+        minHeight: 'calc(100vh - 90px)',
         width: '100%',
         boxSizing: 'border-box'
       }}>
@@ -1394,13 +648,13 @@ const Dashboard = ({ onNavigateToAttendance }) => {
           width: '100%'
         }}>
           {[
-            { label: t('dashboard.totalStudents'), value: stats.totalStudents, subtitle: `${stats.activeStudents} ${t('dashboard.activeStudents')}`, icon: '👨‍🎓', color: colors.primary },
-            { label: t('dashboard.parentsConnected'), value: stats.totalParents, subtitle: t('dashboard.allParentsLinked'), icon: '👨‍👩‍👧‍👦', color: colors.secondary },
-            { label: t('dashboard.avgPerformance'), value: `${stats.averagePerformance}%`, subtitle: t('dashboard.classAverage'), icon: '📊', color: getPerformanceColor(stats.averagePerformance) },
+            { label: t('totalStudents'), value: stats.totalStudents, subtitle: `${stats.activeStudents} ${t('activeStudents')}`, icon: '👨‍🎓', color: colors.primary },
+            { label: t('parentsConnected'), value: stats.totalParents, subtitle: t('allParentsLinked'), icon: '👨‍👩‍👧‍👦', color: colors.secondary },
+            { label: t('averagePerformance'), value: `${stats.averagePerformance}%`, subtitle: t('classAverage'), icon: '📊', color: getPerformanceColor(stats.averagePerformance) },
             { 
-              label: t('dashboard.attendanceRate'), 
+              label: t('attendanceRate'), 
               value: `${stats.attendanceRate}%`, 
-              subtitle: t('dashboard.thisMonth'), 
+              subtitle: t('thisMonth'), 
               icon: '✅', 
               color: colors.accent,
               clickable: true,
@@ -1502,7 +756,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                 color: darkMode ? '#e2e8f0' : colors.dark,
                 fontSize: isMobile ? '18px' : '20px',
                 fontWeight: '600'
-              }}>{t('dashboard.assessmentAnalytics')}</h2>
+              }}>{t('assessmentAnalytics')}</h2>
               <div style={{
                 display: 'grid',
                 gridTemplateColumns: getChartsGrid(),
@@ -1511,19 +765,19 @@ const Dashboard = ({ onNavigateToAttendance }) => {
               }}>
                 <PieChart 
                   data={chartData.performanceDistribution}
-                  title={t('dashboard.performanceDistribution')}
+                  title="performanceDistribution"
                 />
                 <BarChart 
                   data={chartData.subjectPerformance}
-                  title={t('dashboard.subjectWisePerformance')}
+                  title="subjectWisePerformance"
                 />
                 <PieChart 
                   data={chartData.assessmentTypes}
-                  title={t('dashboard.assessmentTypes')}
+                  title="assessmentTypes"
                 />
                 <BarChart 
                   data={chartData.studentProgress}
-                  title={t('dashboard.studentProgressTrend')}
+                  title="studentProgressTrend"
                   color={colors.secondary}
                 />
               </div>
@@ -1552,7 +806,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                   color: darkMode ? '#e2e8f0' : colors.dark,
                   fontSize: isMobile ? '16px' : '18px',
                   fontWeight: '600'
-                }}>{t('dashboard.quickStatistics')}</h3>
+                }}>{t('quickStatistics')}</h3>
                 <span style={{
                   padding: '6px 12px',
                   backgroundColor: colors.primaryLight,
@@ -1560,7 +814,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                   borderRadius: '20px',
                   fontSize: '12px',
                   fontWeight: '600'
-                }}>{t('dashboard.thisWeek')}</span>
+                }}>{t('thisWeek')}</span>
               </div>
               <div style={{
                 display: 'grid',
@@ -1601,7 +855,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                       marginBottom: '6px',
                       fontWeight: '500',
                       lineHeight: '1.3'
-                    }}>{stat.label}</div>
+                    }}>{t(stat.label)}</div>
                     <div style={{
                       fontSize: '12px',
                       color: stat.trend === 'up' ? colors.success : colors.danger,
@@ -1637,7 +891,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                   color: darkMode ? '#e2e8f0' : colors.dark,
                   fontSize: isMobile ? '16px' : '18px',
                   fontWeight: '600'
-                }}>{t('dashboard.latestAssessments')}</h3>
+                }}>{t('latestAssessments')}</h3>
                 <span style={{
                   padding: '6px 12px',
                   backgroundColor: colors.primaryLight,
@@ -1645,7 +899,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                   borderRadius: '20px',
                   fontSize: '12px',
                   fontWeight: '600'
-                }}>{t('dashboard.recent')}</span>
+                }}>{t('recent')}</span>
               </div>
               <div style={{
                 display: 'flex',
@@ -1655,9 +909,9 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                 width: '100%'
               }}>
                 {[
-                  { type: `${t('subjects.mathematics')} ${t('assessmentTypes.quizzes')}`, avg: '78%', completion: `45/50 ${t('dashboard.completed')}`, color: colors.primary },
-                  { type: `${t('subjects.physics')} ${t('assessmentTypes.mockTests')}`, avg: '82%', completion: `38/50 ${t('dashboard.completed')}`, color: colors.secondary },
-                  { type: `${t('subjects.chemistry')} ${t('assessmentTypes.assignments')}`, avg: '85%', completion: `42/50 ${t('dashboard.completed')}`, color: colors.info }
+                  { type: t('mathematicsQuizzes'), avg: '78%', completion: `45/50 ${t('completed')}`, color: colors.primary },
+                  { type: t('physicsMockTests'), avg: '82%', completion: `38/50 ${t('completed')}`, color: colors.secondary },
+                  { type: t('chemistryAssignments'), avg: '85%', completion: `42/50 ${t('completed')}`, color: colors.info }
                 ].map((assessment, index) => (
                   <div key={index} style={{
                     padding: '16px',
@@ -1697,7 +951,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                         fontSize: '13px',
                         color: assessment.color,
                         fontWeight: '600'
-                      }}>{t('dashboard.average')}: {assessment.avg}</span>
+                      }}>{t('average')}: {assessment.avg}</span>
                       <span style={{
                         fontSize: '13px',
                         color: darkMode ? '#94a3b8' : colors.muted
@@ -1726,7 +980,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                 e.target.style.backgroundColor = 'transparent';
                 e.target.style.transform = 'translateY(0)';
               }}
-              >{t('common.viewDetailedResults')}</button>
+              >{t('viewDetailedResults')}</button>
             </div>
           </div>
 
@@ -1761,7 +1015,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                   color: darkMode ? '#e2e8f0' : colors.dark,
                   fontSize: isMobile ? '16px' : '18px',
                   fontWeight: '600'
-                }}>{t('dashboard.recentActivities')}</h3>
+                }}>{t('recentActivities')}</h3>
                 <span style={{
                   padding: '6px 12px',
                   backgroundColor: colors.primaryLight,
@@ -1770,7 +1024,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                   fontSize: '12px',
                   fontWeight: '600'
                 }}>
-                  {searchTerm ? t('dashboard.filtered', { count: filteredActivities.length }) : t('dashboard.live')}
+                  {searchTerm ? `${t('filtered')}: ${filteredActivities.length}` : t('live')}
                 </span>
               </div>
               <div style={{
@@ -1841,7 +1095,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                             fontSize: '13px',
                             color: colors.primary,
                             fontWeight: '600'
-                          }}>{t('common.score')}: {activity.score}</span>
+                          }}>{t('score')}: {activity.score}</span>
                         )}
                         {activity.improvement && (
                           <span style={{
@@ -1858,7 +1112,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                             borderRadius: '12px',
                             fontSize: '11px',
                             fontWeight: '600'
-                          }}>{t('common.highPriority')}</span>
+                          }}>{t('highPriority')}</span>
                         )}
                       </div>
                     </div>
@@ -1871,7 +1125,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                     color: darkMode ? '#94a3b8' : colors.muted,
                     width: '100%'
                   }}>
-                    <p style={{ margin: 0, fontSize: '14px' }}>{t('common.noResults', { term: searchTerm })}</p>
+                    <p style={{ margin: 0, fontSize: '14px' }}>{t('noResultsFound')} "{searchTerm}"</p>
                   </div>
                 )}
               </div>
@@ -1895,7 +1149,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                 e.target.style.backgroundColor = 'transparent';
                 e.target.style.transform = 'translateY(0)';
               }}
-              >{t('common.viewAllActivities')}</button>
+              >{t('viewAllActivities')}</button>
             </div>
 
             {/* Communication Overview */}
@@ -1921,7 +1175,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                   color: darkMode ? '#e2e8f0' : colors.dark,
                   fontSize: isMobile ? '16px' : '18px',
                   fontWeight: '600'
-                }}>{t('dashboard.communicationOverview')}</h3>
+                }}>{t('communicationOverview')}</h3>
                 <span style={{
                   padding: '6px 12px',
                   backgroundColor: colors.accentLight,
@@ -1929,7 +1183,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                   borderRadius: '20px',
                   fontSize: '12px',
                   fontWeight: '600'
-                }}>{stats.pendingCommunications} {t('common.new')}</span>
+                }}>{stats.pendingCommunications} {t('new')}</span>
               </div>
               <div style={{
                 display: 'flex',
@@ -1939,9 +1193,9 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                 width: '100%'
               }}>
                 {[
-                  { icon: '💬', count: '24', label: t('dashboard.studentMessages'), color: colors.primary },
-                  { icon: '👨‍👩‍👧‍👦', count: '18', label: t('dashboard.parentMessages'), color: colors.secondary },
-                  { icon: '📋', count: '7', label: t('dashboard.meetingRequests'), color: colors.accent }
+                  { icon: '💬', count: '24', label: t('studentMessages'), color: colors.primary },
+                  { icon: '👨‍👩‍👧‍👦', count: '18', label: t('parentMessages'), color: colors.secondary },
+                  { icon: '📋', count: '7', label: t('meetingRequests'), color: colors.accent }
                 ].map((comm, index) => (
                   <div key={index} style={{
                     display: 'flex',
@@ -2012,7 +1266,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                 e.target.style.backgroundColor = 'transparent';
                 e.target.style.transform = 'translateY(0)';
               }}
-              >{t('common.viewAllMessages')}</button>
+              >{t('viewAllMessages')}</button>
             </div>
           </div>
         </div>
@@ -2028,7 +1282,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
             color: darkMode ? '#e2e8f0' : colors.dark,
             fontSize: isMobile ? '18px' : '20px',
             fontWeight: '600'
-          }}>{t('dashboard.quickActions')}</h3>
+          }}>{t('quickActions')}</h3>
           <div style={{
             display: 'grid',
             gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(auto-fit, minmax(200px, 1fr))',
@@ -2036,10 +1290,10 @@ const Dashboard = ({ onNavigateToAttendance }) => {
             width: '100%'
           }}>
             {[
-              { icon: '📝', label: t('dashboard.createQuiz'), color: colors.primary },
-              { icon: '📊', label: t('dashboard.viewReports'), color: colors.secondary },
-              { icon: '💬', label: t('dashboard.sendAnnouncement'), color: colors.info },
-              { icon: '👥', label: t('dashboard.markAttendance'), color: colors.accent }
+              { icon: '📝', label: t('createQuiz'), color: colors.primary },
+              { icon: '📊', label: t('viewReports'), color: colors.secondary },
+              { icon: '💬', label: t('sendAnnouncement'), color: colors.info },
+              { icon: '👥', label: t('markAttendance'), color: colors.accent }
             ].map((action, index) => (
               <button key={index} style={{
                 padding: isMobile ? '20px 16px' : '24px 20px',
@@ -2135,7 +1389,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                 color: darkMode ? "#e2e8f0" : colors.dark
               }}
               onClick={() => setShowProfile(false)}
-              aria-label={t('common.close')}
+              aria-label="Close"
             >
               ×
             </button>
@@ -2148,23 +1402,23 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                 color: colors.primary
               }} />
               <div>
-                <h3 style={{ margin: "0.5rem 0" }}>Teacher</h3>
-                <p style={{ margin: 0, color: darkMode ? "#94a3b8" : "#666" }}>{t('common.role')}</p>
+                <h3 style={{ margin: "0.5rem 0" }}>Sarah Wilson</h3>
+                <p style={{ margin: 0, color: darkMode ? "#94a3b8" : "#666" }}>{t('teacher')}</p>
               </div>
             </div>
 
             <div style={{ marginTop: "1rem", lineHeight: "1.6" }}>
               <p>
-                <strong>{t('profile.email')}:</strong> teacher@novya.com
+                <strong>{t('email')}:</strong> sarah.wilson@novya.com
               </p>
               <p>
-                <strong>{t('profile.contact')}:</strong> +1 (555) 123-4567
+                <strong>{t('contact')}:</strong> +1 (555) 123-4567
               </p>
               <p>
-                <strong>{t('profile.department')}:</strong> Science & Mathematics
+                <strong>{t('department')}:</strong> {t('scienceMathematics')}
               </p>
               <p>
-                <strong>{t('profile.students')}:</strong> {stats.totalStudents} {t('dashboard.activeStudents')}
+                <strong>{t('students')}:</strong> {stats.totalStudents} {t('activeStudents')}
               </p>
             </div>
 
@@ -2180,7 +1434,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                   cursor: "pointer"
                 }}
               >
-                {t('profile.close')}
+                {t('close')}
               </button>
             </div>
           </div>

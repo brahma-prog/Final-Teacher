@@ -2624,7 +2624,7 @@ const ParentDashboard = () => {
         <div className="sidebar-footer">
           <button className="logout-btn" onClick={handleLogout}>
             <FiLogOut />
-            {!sidebarCollapsed && <span>{t('common.logout')}</span>}
+            {!sidebarCollapsed && <span>{t('logout')}</span>}
           </button>
         </div>
       </div>
@@ -2676,7 +2676,7 @@ const ParentDashboard = () => {
                 {showLanguageDropdown && (
                   <div className="language-dropdown">
                     <div className="dropdown-header">
-                      <h3>{t('common.language')}</h3>
+                      <h3>{t('language')}</h3>
                       <button
                         className="close-dropdown-btn"
                         onClick={() => setShowLanguageDropdown(false)}
@@ -2719,13 +2719,13 @@ const ParentDashboard = () => {
                 {showNotifications && (
                   <div className="notification-dropdown">
                     <div className="dropdown-header">
-                      <h3>{t('common.notifications')}</h3>
+                      <h3>{t('notification')}</h3>
                       <div className="header-actions-right">
                         <button
                           className="clear-all-btn"
                           onClick={() => setNotifications([])}
                         >
-                          {t('common.clear')}
+                          {t('clear')}
                         </button>
                         <button
                           className="close-dropdown-btn"
@@ -2752,7 +2752,7 @@ const ParentDashboard = () => {
                           </div>
                         ))
                       ) : (
-                        <p className="no-notifications">{t('common.noNotifications')}</p>
+                        <p className="no-notifications">{t('noNotifications')}</p>
                       )}
                     </div>
                   </div>
@@ -2775,7 +2775,7 @@ const ParentDashboard = () => {
                 {showSettings && (
                   <div className="settings-dropdown">
                     <div className="dropdown-header">
-                      <h3>{t('common.settings')}</h3>
+                      <h3>{t('settings')}</h3>
                       <button
                         className="close-dropdown-btn"
                         onClick={() => setShowSettings(false)}
@@ -2786,7 +2786,7 @@ const ParentDashboard = () => {
                    
                     <div className="settings-option">
                       <div className="settings-label">
-                        <span>{t('common.darkMode')}</span>
+                        <span>{t('Darkmode')}</span>
                       </div>
                       <div className="theme-toggle">
                         <label className="switch">
@@ -2802,7 +2802,7 @@ const ParentDashboard = () => {
 
                     <div className="settings-option">
                       <div className="settings-label">
-                        <span>{t('common.language')}</span>
+                        <span>{t('language')}</span>
                       </div>
                       <div className="language-preview">
                         <span>{languages.find(lang => lang.code === i18n.language)?.nativeName}</span>
@@ -2825,7 +2825,7 @@ const ParentDashboard = () => {
                 {!isMobile && (
                   <div className="profile-info">
                     <span className="profile-name">{parentName}</span>
-                    <span className="profile-role">{t('common.role')}: {t('common.parent')}</span>
+                    <span className="profile-role">{t('role')}: {t('parent')}</span>
                   </div>
                 )}
               </div>
@@ -2879,9 +2879,9 @@ const ParentDashboard = () => {
                       ) : (
                         <div className="profile-modal-info">
                           <h3>
-                            {editedParentData.firstName || t('common.parent')} {editedParentData.lastName || ""}
+                            {editedParentData.firstName || t('parent')} {editedParentData.lastName || ""}
                           </h3>
-                          <p>{t('common.role')}: {t('common.parent')}</p>
+                          <p>{t('role')}: {t('parent')}</p>
                         </div>
                       )}
                     </div>
@@ -2932,16 +2932,16 @@ const ParentDashboard = () => {
                       ) : (
                         <>
                           <p>
-                            <strong>{t('profile.email')}:</strong> {editedParentData.email || t('common.notProvided')}
+                            <strong>{t('profile.email')}:</strong> {editedParentData.email || t('Not Provided')}
                           </p>
                           <p>
-                            <strong>{t('profile.contact')}:</strong> {editedParentData.phone || t('common.notProvided')}
+                            <strong>{t('profile.contact')}:</strong> {editedParentData.phone || t('Not Provided')}
                           </p>
                           <p>
-                            <strong>{t('profile.username')}:</strong> {editedParentData.userName || t('common.notProvided')}
+                            <strong>{t('profile.username')}:</strong> {editedParentData.userName || t('Not Provided')}
                           </p>
                           <p>
-                            <strong>{t('profile.address')}:</strong> {editedParentData.address || t('common.notProvided')}
+                            <strong>{t('profile.address')}:</strong> {editedParentData.address || t('Not Provided')}
                           </p>
                         </>
                       )}
@@ -2954,13 +2954,13 @@ const ParentDashboard = () => {
                             onClick={handleCancelEdit}
                             className="profile-btn profile-btn-cancel"
                           >
-                            {t('common.cancel')}
+                            {t('cancel')}
                           </button>
                           <button
                             onClick={handleSaveProfile}
                             className="profile-btn profile-btn-save"
                           >
-                            {t('common.saveChanges')}
+                            {t('Save Changes')}
                           </button>
                         </>
                       ) : (
@@ -2968,7 +2968,7 @@ const ParentDashboard = () => {
                           onClick={handleEditProfile}
                           className="profile-btn profile-btn-edit"
                         >
-                          {t('common.editProfile')}
+                          {t('Edit Profile')}
                         </button>
                       )}
                     </div>

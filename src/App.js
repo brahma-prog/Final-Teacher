@@ -328,13 +328,10 @@
 
 
 
-
-
-
 import { Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import React from 'react';
 import { QuizProvider, useQuiz } from './modules/student/QuizContext';
- 
+
 // Home Modules
 import Navbar from './modules/home/Navbar';
 import HeroSection from './modules/home/HeroSection';
@@ -352,12 +349,12 @@ import FreeDemo from './modules/home/FreeDemo';
 import ProfilePage from './modules/home/ProfilePage';
 import FloatingChatBot from './modules/home/FloatingChatBot';
 import AIDemo from './modules/home/AIDemo';
- 
+
 // Auth Modules
 import Login from './modules/login/Login';
 import Signup from './modules/login/Signup';
 import ForgotPassword from './modules/login/ForgotPassword';
- 
+
 // Student Modules
 import Navbarrr from './modules/student/Navbarrr';
 import Home1 from './modules/student/Home1';
@@ -372,17 +369,17 @@ import QuickPractice from './modules/student/QuickPractice';
 import MockTest from './modules/student/MockTest';
 import UserDetailsPage from './modules/student/UserDetailsPage';
 import StudyRoom from './modules/student/StudyRoom';
- 
+
 // Practice & Mock Test Modules
 import PracticeSubjectPage from './modules/student/PracticeSubjectPage';
 import PracticeQuestionPage from './modules/student/PracticeQuestionPage';
 import MockTestSubjectPage from './modules/student/MockTestSubjectPage';
 import MockTestQuestionsPage from './modules/student/MockTestQuestionsPage';
 import MockTestSyllabus from './modules/student/MockTestSyllabus';
- 
+
 // Quiz Test Page
 import QuizTestPage from './modules/student/QuizTestPage';
- 
+
 // Parent Modules
 import ParentDashboard from './modules/parent/ParentDashboard';
 import Attendance from './modules/parent/Attendance';
@@ -392,30 +389,36 @@ import HomeWork from './modules/parent/HomeWork';
 import MockTestReports from './modules/parent/MockTestReports';
 import Progress from './modules/parent/Progress';
 import StudyPlanner from './modules/parent/StudyPlanner';
- 
-// Teacher Modules - ADD THESE IMPORTS
+
+// Teacher Modules
 import TeacherDashboard from './modules/teacher/Dashboard';
 import TeacherSidebar from './modules/teacher/Sidebar';
- 
+import TeacherAttendance from './modules/teacher/Attendance';
+import TeacherHeader from './modules/teacher/Header';
+import UserList from './modules/teacher/Userlist';
+import StudentDetails from './modules/teacher/Studentdetails';
+import ParentDetails from './modules/teacher/Parentdetails';
+import TeacherResults from './modules/teacher/Results';
+
 import './modules/parent/styles.css';
- 
+
 // Protected route wrapper
 const ProtectedRoute = ({ children }) => {
   const isAuthenticated = !!localStorage.getItem('userToken');
   return isAuthenticated ? children : <Navigate to="/login" replace />;
 };
- 
+
 // Role-based route wrapper
 const RoleRoute = ({ children, requiredRole }) => {
   const userRole = localStorage.getItem('userRole');
   if (!userRole) return <Navigate to="/login" replace />;
   return userRole === requiredRole ? children : <Navigate to="/unauthorized" replace />;
 };
- 
+
 function App() {
   const location = useLocation();
   const { isQuizActive } = useQuiz();
- 
+
   // Paths where Navbar/Footer should be hidden
   const hideNavbarFooter = [
     '/login',
@@ -425,7 +428,7 @@ function App() {
     '/profile',
     '/user-details'
   ].includes(location.pathname);
- 
+
   // Student routes detection
   const isStudentPage = [
     '/learn',
@@ -443,39 +446,42 @@ function App() {
     '/quick-practice',
     '/quiz-test'
   ].some(path => location.pathname.startsWith(path));
- 
+
   // Parent routes detection
   const isParentPage = location.pathname.startsWith('/parent');
- 
-  // Teacher routes detection - ADD THIS
+
+  // Teacher routes detection
   const isTeacherPage = location.pathname.startsWith('/teacher');
- 
+
   // Hide student navbar only on Quick Practice, Profile, and User Details pages
   const hideStudentNavbar = [
     '/quick-practice',
     '/profile',
     '/user-details'
   ].some(path => location.pathname.startsWith(path));
- 
+
   // Mock test routes where chatbot should be hidden
   const isMockTestPage = [
     '/mock-test',
     '/mock-test-questions',
     '/quiz-test'
   ].some(path => location.pathname.startsWith(path));
- 
+
   return (
     <QuizProvider>
       <div className="app-container">
         {/* Home Navbar */}
         {!hideNavbarFooter && !isStudentPage && !isParentPage && !isTeacherPage && <Navbar />}
- 
+
         {/* Student Navbar */}
         {isStudentPage && !hideStudentNavbar && <Navbarrr />}
- 
-        {/* Teacher Sidebar - ADD THIS */}
+
+        {/* Teacher Sidebar */}
         {isTeacherPage && <TeacherSidebar />}
- 
+
+        {/* Teacher Header */}
+        {isTeacherPage && <TeacherHeader />}
+
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<>
@@ -508,21 +514,21 @@ function App() {
               <Link to="/" className="btn btn-primary mt-3">Return Home</Link>
             </div>
           } />
- 
+
           {/* Profile Page - Protected */}
           <Route path="/profile" element={
             <ProtectedRoute>
               <ProfilePage />
             </ProtectedRoute>
           } />
- 
+
           {/* Student Routes */}
           <Route path="/student/dashboard" element={
             <ProtectedRoute>
               <RoleRoute requiredRole="student"><Home1 /></RoleRoute>
             </ProtectedRoute>
           } />
- 
+
           {/* Learn Routes */}
           {['', 'class7', 'class8', 'class9', 'class10'].map(cls => (
             <Route
@@ -535,14 +541,14 @@ function App() {
               }
             />
           ))}
- 
+
           {/* Lesson */}
           <Route path="/lesson/:classId/:subject/:chapterNumber" element={
             <ProtectedRoute>
               <RoleRoute requiredRole="student"><LessonPage /></RoleRoute>
             </ProtectedRoute>
           } />
- 
+
           {/* Practice & Mock Test */}
           <Route path="/practice" element={
             <ProtectedRoute>
@@ -589,7 +595,7 @@ function App() {
               <RoleRoute requiredRole="student"><StudyRoom /></RoleRoute>
             </ProtectedRoute>
           } />
- 
+
           <Route path="/learn/quizzes" element={
             <ProtectedRoute>
               <RoleRoute requiredRole="student"><Quizzes /></RoleRoute>
@@ -600,21 +606,21 @@ function App() {
               <RoleRoute requiredRole="student"><Recordings /></RoleRoute>
             </ProtectedRoute>
           } />
- 
+
           {/* User Details Page */}
           <Route path="/user-details" element={
             <ProtectedRoute>
               <RoleRoute requiredRole="student"><UserDetailsPage /></RoleRoute>
             </ProtectedRoute>
           } />
- 
+
           {/* Quiz Test */}
           <Route path="/quiz-test" element={
             <ProtectedRoute>
               <RoleRoute requiredRole="student"><QuizTestPage /></RoleRoute>
             </ProtectedRoute>
           } />
- 
+
           {/* Parent Routes */}
           <Route path="/parent/dashboard" element={
             <ProtectedRoute>
@@ -656,8 +662,8 @@ function App() {
               <RoleRoute requiredRole="parent"><StudyPlanner /></RoleRoute>
             </ProtectedRoute>
           } />
- 
-          {/* Teacher Routes - ADD THESE */}
+
+          {/* Teacher Routes */}
           <Route path="/teacher/dashboard" element={
             <ProtectedRoute>
               <RoleRoute requiredRole="teacher">
@@ -667,19 +673,29 @@ function App() {
               </RoleRoute>
             </ProtectedRoute>
           } />
- 
-          {/* Additional Teacher Routes can be added here */}
+
+          {/* Teacher Attendance Route */}
           <Route path="/teacher/attendance" element={
             <ProtectedRoute>
               <RoleRoute requiredRole="teacher">
                 <div style={{ marginLeft: '300px', padding: '20px' }}>
-                  <h1>Teacher Attendance Management</h1>
-                  <p>This is where teachers can manage student attendance.</p>
+                  <TeacherAttendance />
                 </div>
               </RoleRoute>
             </ProtectedRoute>
           } />
- 
+
+          {/* Teacher Results Route */}
+          <Route path="/teacher/results" element={
+            <ProtectedRoute>
+              <RoleRoute requiredRole="teacher">
+                <div style={{ marginLeft: '300px', padding: '20px' }}>
+                  <TeacherResults />
+                </div>
+              </RoleRoute>
+            </ProtectedRoute>
+          } />
+
           <Route path="/teacher/grades" element={
             <ProtectedRoute>
               <RoleRoute requiredRole="teacher">
@@ -690,29 +706,49 @@ function App() {
               </RoleRoute>
             </ProtectedRoute>
           } />
- 
+
+          <Route path="/teacher/userlist" element={
+            <ProtectedRoute>
+              <RoleRoute requiredRole="teacher">
+                <div style={{ marginLeft: '250px', padding: '0' }}>
+                  <UserList />
+                </div>
+              </RoleRoute>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/teacher/student-details" element={
+            <ProtectedRoute>
+              <RoleRoute requiredRole="teacher">
+                <div style={{ marginLeft: '250px', padding: '0' }}>
+                  <StudentDetails />
+                </div>
+              </RoleRoute>
+            </ProtectedRoute>
+          } />
+
+          <Route path="/teacher/parent-details" element={
+            <ProtectedRoute>
+              <RoleRoute requiredRole="teacher">
+                <div style={{ marginLeft: '250px', padding: '0' }}>
+                  <ParentDetails />
+                </div>
+              </RoleRoute>
+            </ProtectedRoute>
+          } />
+
           {/* Catch-All */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
- 
+
         {/* Footer */}
         {!hideNavbarFooter && !isStudentPage && !isParentPage && !isTeacherPage && <Footer />}
- 
+
         {/* Student Chatbox */}
         {isStudentPage && !hideStudentNavbar && !isMockTestPage && <div className="student-chatbox-container"><Chatbox /></div>}
       </div>
     </QuizProvider>
   );
 }
- 
+
 export default App;
-
-
-
-
-
-
-
-
-
-

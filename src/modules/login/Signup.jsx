@@ -574,15 +574,16 @@ function Signup() {
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
-    userName: "", // Added userName
+    userName: "",
     phone: "",
     email: "",
     role: "student",
-    parentEmail: "", // Added parentEmail
+    parentEmail: "",
     password: "",
     confirmPassword: "",
   });
-localStorage.setItem("userRole", form.role);
+
+  localStorage.setItem("userRole", form.role);
 
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
@@ -624,7 +625,7 @@ localStorage.setItem("userRole", form.role);
       newErrors.lastName = "Last name should contain only letters and spaces";
     }
 
-    if (!form.userName.trim()) { // Validate userName
+    if (!form.userName.trim()) {
       newErrors.userName = "User name is required";
     }
 
@@ -640,7 +641,8 @@ localStorage.setItem("userRole", form.role);
       newErrors.email = "Please enter a valid email address";
     }
 
-    if (form.role === "student" && !form.parentEmail.trim()) { // Validate parentEmail for students
+    // Parent email validation only for students
+    if (form.role === "student" && !form.parentEmail.trim()) {
       newErrors.parentEmail = "Parent's email is required for students";
     } else if (form.role === "student" && !emailRegex.test(form.parentEmail)) {
       newErrors.parentEmail = "Please enter a valid parent's email address";
@@ -662,33 +664,32 @@ localStorage.setItem("userRole", form.role);
     return Object.keys(newErrors).length === 0;
   };
 
-// In your Signup component, update the handleSubmit function
-const handleSubmit = (e) => {
-  e.preventDefault();
+  const handleSubmit = (e) => {
+    e.preventDefault();
 
-  if (validateForm()) {
-    // Save user data to localStorage
-    const userDataToStore = {
-      firstName: form.firstName,
-      lastName: form.lastName,
-      userName: form.userName,
-      phone: form.phone,
-      email: form.email,
-      role: form.role,
-      parentEmail: form.parentEmail,
-      // Add any other fields you want to store
-    };
- if (form.role === "student") {
-  localStorage.setItem("studentData", JSON.stringify(userDataToStore));
-} else if (form.role === "parent") {
-  localStorage.setItem("parentData", JSON.stringify(userDataToStore));
-}
+    if (validateForm()) {
+      const userDataToStore = {
+        firstName: form.firstName,
+        lastName: form.lastName,
+        userName: form.userName,
+        phone: form.phone,
+        email: form.email,
+        role: form.role,
+        parentEmail: form.parentEmail,
+      };
 
-    
-    toast.success("Account created successfully!");
-    setTimeout(() => navigate("/login"), 1500);
-  }
-};
+      if (form.role === "student") {
+        localStorage.setItem("studentData", JSON.stringify(userDataToStore));
+      } else if (form.role === "parent") {
+        localStorage.setItem("parentData", JSON.stringify(userDataToStore));
+      } else if (form.role === "teacher") {
+        localStorage.setItem("teacherData", JSON.stringify(userDataToStore));
+      }
+
+      toast.success("Account created successfully!");
+      setTimeout(() => navigate("/login"), 1500);
+    }
+  };
 
   return (
     <div
@@ -846,7 +847,7 @@ const handleSubmit = (e) => {
             </div>
           </div>
 
-          {/* User Name
+          {/* User Name */}
           <label htmlFor="userName">User Name</label>
           <motion.input
             id="userName"
@@ -869,7 +870,7 @@ const handleSubmit = (e) => {
           />
           {errors.userName && (
             <p style={{ color: "#ff4d4f", fontSize: "12px" }}>{errors.userName}</p>
-          )} */}
+          )}
 
           {/* Phone */}
           <label htmlFor="phone">Phone Number</label>
@@ -958,6 +959,7 @@ const handleSubmit = (e) => {
           >
             <option value="student">Student</option>
             <option value="parent">Parent</option>
+            <option value="teacher">Teacher</option>
           </motion.select>
 
           {/* Parent Email for Students */}
@@ -991,30 +993,6 @@ const handleSubmit = (e) => {
             </>
           )}
 
-                    {/* User Name */}
-          <label htmlFor="userName">User Name</label>
-          <motion.input
-            id="userName"
-            type="text"
-            name="userName"
-            value={form.userName}
-            onChange={handleChange}
-            placeholder="Enter User Name"
-            style={{
-              width: "100%",
-              padding: "10px",
-              borderRadius: "8px",
-              border: errors.userName
-                ? "1px solid #ff4d4f"
-                : "1px solid #2D5D7B",
-              marginTop: "5px",
-              marginBottom: errors.userName ? "5px" : "15px",
-            }}
-            whileFocus={{ scale: 1.02, borderColor: "#A62D69" }}
-          />
-          {errors.userName && (
-            <p style={{ color: "#ff4d4f", fontSize: "12px" }}>{errors.userName}</p>
-          )}
           {/* Password */}
           <label htmlFor="password">Password</label>
           <div style={{ position: "relative", marginBottom: errors.password ? "5px" : "10px" }}>
@@ -1129,40 +1107,9 @@ const handleSubmit = (e) => {
         </form>
       </motion.div>
 
-      {/* Toast Container */}
       <ToastContainer position="top-center" autoClose={2000} />
     </div>
   );
 }
 
 export default Signup;
- 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
