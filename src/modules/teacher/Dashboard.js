@@ -496,7 +496,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
       {/* 90px gap from top bar */}
       <div style={{ height: '30px' }}></div>
       
-      {/* Hero Card Section */}
+      {/* Hero Card Section - Updated with image */}
       <div style={{
         padding: isMobile ? '16px' : '24px',
         paddingBottom: '0',
@@ -507,126 +507,133 @@ const Dashboard = ({ onNavigateToAttendance }) => {
         <div style={{
           backgroundColor: '#F8FAFC',
           borderRadius: '16px',
-          padding: isMobile ? '30px 20px' : '40px',
+          padding: isMobile ? '20px' : '24px',
           color: colors.dark,
-          boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
           position: 'relative',
           overflow: 'hidden',
           marginBottom: '32px',
           border: '1px solid #E2E8F0'
         }}>
+          {/* Header Section */}
           <div style={{
             display: 'flex',
-            flexDirection: isMobile ? 'column' : 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: isMobile ? '24px' : '40px'
+            marginBottom: '16px'
           }}>
-            {/* Text Content */}
-            <div style={{
-              flex: 1,
-              maxWidth: isMobile ? '100%' : '500px'
-            }}>
-              <h1 style={{
-                margin: '0 0 12px 0',
-                fontSize: isMobile ? '24px' : '32px',
-                fontWeight: '700',
-                lineHeight: '1.2',
-                color: colors.dark
-              }}>
-                Welcome back, Teacher!
-              </h1>
-              <p style={{
-                margin: '0 0 24px 0',
+            <div>
+              <div style={{
                 fontSize: isMobile ? '14px' : '16px',
                 color: colors.muted,
-                lineHeight: '1.5',
-                opacity: 0.8
+                marginBottom: '4px'
               }}>
-                Monitor your child's academic progress, track attendance, and stay updated with school activities all in one place.
-              </p>
+                Home
+              </div>
               <div style={{
-                display: 'flex',
-                flexDirection: isMobile ? 'column' : 'row',
-                gap: '12px',
-                alignItems: isMobile ? 'stretch' : 'center'
+                fontSize: isMobile ? '18px' : '20px',
+                fontWeight: '600',
+                color: colors.dark
               }}>
-                <button style={{
-                  padding: '12px 24px',
-                  backgroundColor: colors.primary,
-                  color: colors.white,
-                  border: 'none',
-                  borderRadius: '8px',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease',
-                  flex: isMobile ? 'none' : '0 0 auto'
-                }}
-                onMouseOver={(e) => {
-                  e.target.style.transform = 'translateY(-2px)';
-                  e.target.style.boxShadow = '0 6px 20px rgba(45, 93, 123, 0.3)';
-                }}
-                onMouseOut={(e) => {
-                  e.target.style.transform = 'translateY(0)';
-                  e.target.style.boxShadow = 'none';
-                }}
-                >
-                  View Progress
-                </button>
-                <button style={{
-                  padding: '12px 24px',
-                  backgroundColor: 'transparent',
-                  color: colors.primary,
-                  border: `2px solid ${colors.primary}`,
-                  borderRadius: '8px',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease',
-                  flex: isMobile ? 'none' : '0 0 auto'
-                }}
-                onMouseOver={(e) => {
-                  e.target.style.backgroundColor = colors.primaryLight;
-                }}
-                onMouseOut={(e) => {
-                  e.target.style.backgroundColor = 'transparent';
-                }}
-                >
-                  View Reports
-                </button>
+                Good morning! Track your child's learning journey
               </div>
             </div>
-
-            {/* Image Section */}
             <div style={{
-              flex: isMobile ? '0 0 auto' : '0 0 300px',
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center'
+              textAlign: 'right'
             }}>
               <div style={{
-                width: isMobile ? '200px' : '300px',
-                height: isMobile ? '150px' : '200px',
-                backgroundColor: '#E2E8F0',
-                borderRadius: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                overflow: 'hidden',
-                border: '2px dashed #CBD5E1'
+                fontSize: isMobile ? '14px' : '16px',
+                fontWeight: '500',
+                color: colors.dark,
+                marginBottom: '4px'
               }}>
-                <div style={{
-                  textAlign: 'center',
-                  color: '#64748B',
-                  fontSize: '14px',
-                  fontWeight: '500'
-                }}>
-                  <div style={{ fontSize: '32px', marginBottom: '8px' }}>📊</div>
-                  Parent Dashboard Overview
-                </div>
+                10:09 AM
+              </div>
+              <div style={{
+                fontSize: isMobile ? '12px' : '14px',
+                color: colors.muted
+              }}>
+                Tuesday, Oct 28
               </div>
             </div>
+          </div>
+
+          {/* Main Content Section with Image */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '16px'
+          }}>
+            <div>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                marginBottom: '8px'
+              }}>
+                <div style={{
+                  fontSize: '14px',
+                  color: colors.muted
+                }}>
+                  Parent
+                </div>
+                <div style={{
+                  fontSize: '12px',
+                  color: colors.muted,
+                  fontStyle: 'italic'
+                }}>
+                  note: parent
+                </div>
+              </div>
+              <div style={{
+                fontSize: isMobile ? '20px' : '24px',
+                fontWeight: '600',
+                color: colors.dark,
+                lineHeight: '1.2'
+              }}>
+                Welcome back, Parent!
+              </div>
+            </div>
+            {/* Image Section */}
+            <div style={{
+              flexShrink: 0,
+              marginLeft: '20px'
+            }}>
+              <img 
+                src="https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/d92aaad8-daf4-48e8-9313-bc4d45f82b91.png" 
+                alt="Dashboard Overview"
+                style={{
+                  width: isMobile ? '120px' : '150px',
+                  height: isMobile ? '90px' : '112px',
+                  borderRadius: '8px',
+                  objectFit: 'cover'
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Subtitle */}
+          <div style={{
+            fontSize: isMobile ? '14px' : '16px',
+            color: colors.muted,
+            lineHeight: '1.5',
+            marginBottom: '20px'
+          }}>
+            Monitor your child's academic progress...
+          </div>
+
+          {/* Overview Badge */}
+          <div style={{
+            display: 'inline-block',
+            padding: '6px 12px',
+            backgroundColor: colors.primary,
+            color: colors.white,
+            borderRadius: '6px',
+            fontSize: '12px',
+            fontWeight: '500'
+          }}>
+            Overview
           </div>
         </div>
       </div>
