@@ -30,7 +30,7 @@ const colors = {
   warning: '#FFC107',
   danger: '#DC3545',
   info: '#4DD0E1',
-  muted: '#000000', // Changed from #B0BEC5 to black
+  muted: '#000000',
   white: '#FFFFFF',
   borderColor: 'rgba(0, 0, 0, 0.1)'
 };
@@ -496,7 +496,7 @@ const Dashboard = ({ onNavigateToAttendance }) => {
       {/* 90px gap from top bar */}
       <div style={{ height: '30px' }}></div>
       
-      {/* Hero Card Section - Updated with image */}
+      {/* Hero Card Section - Updated with text on left and larger image on right */}
       <div style={{
         padding: isMobile ? '16px' : '24px',
         paddingBottom: '0',
@@ -505,135 +505,63 @@ const Dashboard = ({ onNavigateToAttendance }) => {
         boxSizing: 'border-box'
       }}>
         <div style={{
-          backgroundColor: '#F8FAFC',
+          backgroundColor: '#2D5D7B',
           borderRadius: '16px',
-          padding: isMobile ? '20px' : '24px',
-          color: colors.dark,
+          padding: isMobile ? '40px 20px' : '60px 24px',
+          color: colors.white,
           boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
           position: 'relative',
           overflow: 'hidden',
           marginBottom: '32px',
-          border: '1px solid #E2E8F0'
+          border: '1px solid #2D5D7B',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-start',
+          textAlign: 'left',
+          minHeight: isMobile ? '200px' : '250px'
         }}>
-          {/* Header Section */}
+          {/* Text Content on Left */}
           <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '16px'
+            flex: 1,
+            maxWidth: isMobile ? '100%' : '40%'
           }}>
-            <div>
-              <div style={{
-                fontSize: isMobile ? '14px' : '16px',
-                color: colors.muted,
-                marginBottom: '4px'
-              }}>
-                Home
-              </div>
-              <div style={{
-                fontSize: isMobile ? '18px' : '20px',
-                fontWeight: '600',
-                color: colors.dark
-              }}>
-                Good morning! Track your child's learning journey
-              </div>
-            </div>
+            {/* Welcome Message */}
             <div style={{
-              textAlign: 'right'
+              fontSize: isMobile ? '20px' : '28px',
+              fontWeight: '600',
+              color: colors.white,
+              lineHeight: '1.2',
+              marginBottom: '12px'
             }}>
-              <div style={{
-                fontSize: isMobile ? '14px' : '16px',
-                fontWeight: '500',
-                color: colors.dark,
-                marginBottom: '4px'
-              }}>
-                10:09 AM
-              </div>
-              <div style={{
-                fontSize: isMobile ? '12px' : '14px',
-                color: colors.muted
-              }}>
-                Tuesday, Oct 28
-              </div>
+              {t('welcome')}
             </div>
-          </div>
 
-          {/* Main Content Section with Image */}
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '16px'
-          }}>
-            <div>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                marginBottom: '8px'
-              }}>
-                <div style={{
-                  fontSize: '14px',
-                  color: colors.muted
-                }}>
-                  Parent
-                </div>
-                <div style={{
-                  fontSize: '12px',
-                  color: colors.muted,
-                  fontStyle: 'italic'
-                }}>
-                  note: parent
-                </div>
-              </div>
-              <div style={{
-                fontSize: isMobile ? '20px' : '24px',
-                fontWeight: '600',
-                color: colors.dark,
-                lineHeight: '1.2'
-              }}>
-                Welcome back, Parent!
-              </div>
-            </div>
-            {/* Image Section */}
+            {/* Subtitle */}
             <div style={{
-              flexShrink: 0,
-              marginLeft: '20px'
+              fontSize: isMobile ? '14px' : '16px',
+              color: 'rgba(255, 255, 255, 0.8)',
+              lineHeight: '1.5'
             }}>
-              <img 
-                src="https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/d92aaad8-daf4-48e8-9313-bc4d45f82b91.png" 
-                alt="Dashboard Overview"
-                style={{
-                  width: isMobile ? '120px' : '150px',
-                  height: isMobile ? '90px' : '112px',
-                  borderRadius: '8px',
-                  objectFit: 'cover'
-                }}
-              />
+              {t('dashboardSubtitle')}
             </div>
           </div>
 
-          {/* Subtitle */}
+          {/* Larger Image on Right */}
           <div style={{
-            fontSize: isMobile ? '14px' : '16px',
-            color: colors.muted,
-            lineHeight: '1.5',
-            marginBottom: '20px'
+            flexShrink: 0,
+            marginLeft: isMobile ? '0' : '60px',
+            display: isMobile ? 'none' : 'block'
           }}>
-            Monitor your child's academic progress...
-          </div>
-
-          {/* Overview Badge */}
-          <div style={{
-            display: 'inline-block',
-            padding: '6px 12px',
-            backgroundColor: colors.primary,
-            color: colors.white,
-            borderRadius: '6px',
-            fontSize: '12px',
-            fontWeight: '500'
-          }}>
-            Overview
+            <img 
+              src="https://user-gen-media-assets.s3.amazonaws.com/gpt4o_images/d92aaad8-daf4-48e8-9313-bc4d45f82b91.png" 
+              alt="Dashboard Overview"
+              style={{
+                width: '290px',
+                height: '230px',
+                borderRadius: '8px',
+                objectFit: 'cover'
+              }}
+            />
           </div>
         </div>
       </div>
@@ -704,11 +632,11 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                 width: isMobile ? '52px' : '60px',
                 height: isMobile ? '52px' : '60px',
                 borderRadius: '12px',
-                backgroundColor: `${stat.color}15`,
+                backgroundColor: 'transparent',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                fontSize: isMobile ? '22px' : '24px',
+                fontSize: isMobile ? '28px' : '32px',
                 flexShrink: 0
               }}>{stat.icon}</div>
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -1069,11 +997,11 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                       width: isMobile ? '32px' : '36px',
                       height: isMobile ? '32px' : '36px',
                       borderRadius: '8px',
-                      backgroundColor: colors.primaryLight,
+                      backgroundColor: 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: isMobile ? '14px' : '16px',
+                      fontSize: isMobile ? '18px' : '20px',
                       flexShrink: 0
                     }}>
                       {getActivityIcon(activity.type)}
@@ -1229,11 +1157,11 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                       width: isMobile ? '44px' : '48px',
                       height: isMobile ? '44px' : '48px',
                       borderRadius: '10px',
-                      backgroundColor: `${comm.color}15`,
+                      backgroundColor: 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: isMobile ? '18px' : '20px',
+                      fontSize: isMobile ? '24px' : '28px',
                       flexShrink: 0
                     }}>{comm.icon}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -1332,11 +1260,11 @@ const Dashboard = ({ onNavigateToAttendance }) => {
                   width: isMobile ? '44px' : '52px',
                   height: isMobile ? '44px' : '52px',
                   borderRadius: '10px',
-                  backgroundColor: `${action.color}15`,
+                  backgroundColor: 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: isMobile ? '20px' : '22px',
+                  fontSize: isMobile ? '28px' : '32px',
                   transition: 'all 0.3s ease'
                 }}>{action.icon}</div>
                 <span style={{

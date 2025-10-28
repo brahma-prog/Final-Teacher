@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import novyaLogo from '../home/assets/NOVYA LOGO.png';
 
 const Sidebar = () => {
@@ -41,7 +42,7 @@ const Sidebar = () => {
         boxShadow: '2px 0 5px rgba(0,0,0,0.1)',
       }}
     >
-      {/* Reduced top header section */}
+      {/* Top header section with WHITE background and brighter NOVYA text */}
       <div
         style={{
           padding: '12px 16px',
@@ -51,8 +52,10 @@ const Sidebar = () => {
           justifyContent: 'flex-start',
           gap: '10px',
           cursor: 'pointer',
-          backgroundColor: '#F4F8FB',
+          backgroundColor: '#FFFFFF',
           minHeight: '80px',
+          position: 'relative',
+          overflow: 'hidden',
         }}
         onClick={() => navigate('/teacher/dashboard')}
       >
@@ -62,20 +65,43 @@ const Sidebar = () => {
           style={{
             width: '56px',
             height: '46px',
-          
+            zIndex: 2,
+            position: 'relative',
           }}
         />
-        <h1
+        
+        <motion.h1
           style={{
-            fontSize: '18px',
-            fontWeight: '700',
-            color: '#2D5D7B',
+            fontSize: '28px',
+            fontWeight: '800',
+            background: 'linear-gradient(135deg, #4A7B9D 0%, #D43F8D 50%, #FFC107 100%)', // Brighter colors
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
             margin: 0,
-            letterSpacing: '1px',
+            letterSpacing: '1.5px',
+            textShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+            position: 'relative',
+            zIndex: 2,
+            lineHeight: '1.1',
           }}
+          initial={{ backgroundPosition: '0% 50%' }}
+          animate={{ 
+            backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] 
+          }}
+          transition={{
+            duration: 3,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+          whileHover={{ 
+            scale: 1.05,
+            textShadow: '0 4px 12px rgba(0, 0, 0, 0.2)'
+          }}
+          whileTap={{ scale: 0.95 }}
         >
           {t('NOVYA')}
-        </h1>
+        </motion.h1>
       </div>
 
       {/* Navigation menu remains the same */}

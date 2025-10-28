@@ -916,9 +916,9 @@ const Results = () => {
               <p style={{ margin: 0, color: colors.dark, fontWeight: '600', fontSize: '1.1rem' }}>
                 {topStudent.name || 'N/A'}
               </p>
-              <p style={{ margin: '8px 0 0 0', color: colors.muted, fontSize: '0.9rem' }}>
+              {/* <p style={{ margin: '8px 0 0 0', color: colors.muted, fontSize: '0.9rem' }}>
                 {t('common.averageScore')}: <span style={{ color: colors.accent, fontWeight: '600' }}>{topStudent.averageScore || 0}%</span>
-              </p>
+              </p> */}
               <p style={{ margin: '4px 0 0 0', color: colors.muted, fontSize: '0.8rem' }}>
                 {t('common.email')}: {topStudent.email || 'N/A'}
               </p>
@@ -1195,27 +1195,8 @@ const Results = () => {
         <div style={modalStyle}>
           <h3 style={{ marginTop: 0, color: colors.primary }}>{t('studentResults.exportStudentResults')}</h3>
           <p>{t('studentResults.chooseExportFormat')}</p>
-          <p style={{ fontSize: '0.9rem', color: colors.muted }}>
-            {t('studentResults.exportDescription')}
-          </p>
           
           <div style={buttonContainerStyle}>
-            <button
-              style={{
-                ...buttonStyle,
-                backgroundColor: colors.muted,
-                color: colors.dark
-              }}
-              onClick={() => setShowExportConfirm(false)}
-              onMouseOver={(e) => {
-                e.target.style.backgroundColor = '#9eacb4';
-              }}
-              onMouseOut={(e) => {
-                e.target.style.backgroundColor = colors.muted;
-              }}
-            >
-              {t('studentResults.cancel')}
-            </button>
             <button
               style={{
                 ...buttonStyle,
@@ -1234,12 +1215,22 @@ const Results = () => {
             >
               📊 {t('studentResults.exportAsCSV')}
             </button>
-            
-          </div>
-          
-          <div style={{ marginTop: '15px', fontSize: '0.8rem', color: colors.muted }}>
-            <strong>{t('studentResults.csvFormat')}</strong><br/>
-            <strong>{t('studentResults.pdfFormat')}</strong>
+            <button
+              style={{
+                ...buttonStyle,
+                backgroundColor: colors.muted,
+                color: colors.dark
+              }}
+              onClick={() => setShowExportConfirm(false)}
+              onMouseOver={(e) => {
+                e.target.style.backgroundColor = '#9eacb4';
+              }}
+              onMouseOut={(e) => {
+                e.target.style.backgroundColor = colors.muted;
+              }}
+            >
+              {t('studentResults.cancel')}
+            </button>
           </div>
         </div>
       </div>

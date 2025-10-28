@@ -1,14 +1,12 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  FiLogOut,        
   FiBell,          
-  FiSettings,
   FiGlobe,        
   FiMenu,
   FiX
 } from 'react-icons/fi';
-import { HiOutlineHome } from 'react-icons/hi2';
 
 const HeaderBar = ({ 
   selectedSection, 
@@ -20,7 +18,6 @@ const HeaderBar = ({
   const [currentTime, setCurrentTime] = useState(new Date());
   const [notifications, setNotifications] = useState([]);
   const [showNotifications, setShowNotifications] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   const [showLanguageDropdown, setShowLanguageDropdown] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -89,9 +86,6 @@ const HeaderBar = ({
       if (showNotifications && !event.target.closest('.notification-container')) {
         setShowNotifications(false);
       }
-      if (showSettings && !event.target.closest('.settings-container')) {
-        setShowSettings(false);
-      }
       if (showLanguageDropdown && !event.target.closest('.language-container')) {
         setShowLanguageDropdown(false);
       }
@@ -102,7 +96,7 @@ const HeaderBar = ({
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showNotifications, showSettings, showLanguageDropdown, showProfile]);
+  }, [showNotifications, showLanguageDropdown, showProfile]);
 
   // Get section title based on current route/section
   const getSectionTitle = () => {
@@ -148,7 +142,6 @@ const HeaderBar = ({
               onClick={() => {
                 setShowLanguageDropdown(!showLanguageDropdown);
                 setShowNotifications(false);
-                setShowSettings(false);
                 setShowProfile(false);
               }}
             >
@@ -158,10 +151,7 @@ const HeaderBar = ({
             {showLanguageDropdown && (
               <div className="language-dropdown">
                 <div className="dropdown-header">
-              <h3>
-  {t('language')} {/* This will show based on the current language */}
-</h3>
-                  
+                  <h3>{t('language')}</h3>
                   <button
                     className="close-dropdown-btn"
                     onClick={() => setShowLanguageDropdown(false)}
@@ -191,7 +181,6 @@ const HeaderBar = ({
               className="action-btn"
               onClick={() => {
                 setShowNotifications(!showNotifications);
-                setShowSettings(false);
                 setShowLanguageDropdown(false);
                 setShowProfile(false);
               }}
@@ -245,60 +234,6 @@ const HeaderBar = ({
             )}
           </div>
          
-          {/* Settings */}
-          <div className="settings-container">
-            <button
-              className="action-btn"
-              onClick={() => {
-                setShowSettings(!showSettings);
-                setShowNotifications(false);
-                setShowLanguageDropdown(false);
-                setShowProfile(false);
-              }}
-            >
-              <FiSettings />
-            </button>
-           
-            {showSettings && (
-              <div className="settings-dropdown">
-                <div className="dropdown-header">
-                  <h3>{t('settings')}</h3>
-                  <button
-                    className="close-dropdown-btn"
-                    onClick={() => setShowSettings(false)}
-                  >
-                    <FiX />
-                  </button>
-                </div>
-               
-                <div className="settings-option">
-                  <div className="settings-label">
-                    <span>{t('Dark Mode')}</span>
-                  </div>
-                  <div className="theme-toggle">
-                    <label className="switch">
-                      <input
-                        type="checkbox"
-                        checked={darkMode}
-                        onChange={(e) => setDarkMode(e.target.checked)}
-                      />
-                      <span className="slider"></span>
-                    </label>
-                  </div>
-                </div>
-
-                <div className="settings-option">
-                  <div className="settings-label">
-                    <span>{t('language')}</span>
-                  </div>
-                  <div className="language-preview">
-                    <span>{languages.find(lang => lang.code === i18n.language)?.nativeName}</span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-         
           {/* User Profile */}
           <div className="user-profile-container">
             <div
@@ -341,16 +276,6 @@ const HeaderBar = ({
                     <p className="profile-subject">Mathematics Department</p>
                     <p className="profile-experience">5 years experience</p>
                   </div>
-                </div>
-                <div className="profile-actions">
-                  <button className="profile-action-btn">
-                    <FiSettings className="action-icon" />
-                    Edit Profile
-                  </button>
-                  <button className="profile-action-btn logout-btn">
-                    <FiLogOut className="action-icon" />
-                    Sign Out
-                  </button>
                 </div>
               </div>
             )}
@@ -401,31 +326,33 @@ const HeaderBar = ({
         }
 
         .header-title h1 {
-          font-size: 1.8rem;
+          font-size: 2rem;
           font-weight: 700;
           margin: 0;
-          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
+          color: #2D5D7B;
           line-height: 1.2;
           letter-spacing: -0.5px;
         }
 
+        .dark-mode .header-title h1 {
+          color: #2D5D7B;
+        }
+
         @media (max-width: 1024px) {
           .header-title h1 {
-            font-size: 1.6rem;
+            font-size: 1.8rem;
           }
         }
 
         @media (max-width: 768px) {
           .header-title h1 {
-            font-size: 1.4rem;
+            font-size: 1.6rem;
           }
         }
 
         @media (max-width: 480px) {
           .header-title h1 {
-            font-size: 1.2rem;
+            font-size: 1.4rem;
           }
         }
 
@@ -723,61 +650,12 @@ const HeaderBar = ({
           color: #94a3b8;
         }
 
-        .profile-actions {
-          display: flex;
-          flex-direction: column;
-          gap: 0.5rem;
-        }
-
-        .profile-action-btn {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          padding: 0.75rem 1rem;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 8px;
-          cursor: pointer;
-          transition: all 0.3s ease;
-          font-size: 0.95rem;
-          color: #1e293b;
-          width: 100%;
-        }
-
-        .dark-mode .profile-action-btn {
-          background: #334155;
-          border: 1px solid #475569;
-          color: #e2e8f0;
-        }
-
-        .profile-action-btn:hover {
-          background: #e2e8f0;
-          transform: translateY(-1px);
-        }
-
-        .dark-mode .profile-action-btn:hover {
-          background: #475569;
-        }
-
-        .logout-btn {
-          color: #ef4444;
-          border-color: #fecaca;
-        }
-
-        .dark-mode .logout-btn {
-          border-color: #7f1d1d;
-        }
-
-        .action-icon {
-          font-size: 1.1rem;
-        }
-
         /* Dropdown Styles */
-        .notification-container, .settings-container, .language-container {
+        .notification-container, .language-container {
           position: relative;
         }
 
-        .notification-dropdown, .settings-dropdown, .language-dropdown {
+        .notification-dropdown, .language-dropdown {
           position: absolute;
           top: 100%;
           right: 0;
@@ -794,18 +672,12 @@ const HeaderBar = ({
           padding: 1.25rem;
         }
 
-        .settings-dropdown {
-          width: 320px;
-          padding: 1.25rem;
-        }
-
         .language-dropdown {
           width: 240px;
           padding: 1.25rem;
         }
 
         .dark-mode .notification-dropdown,
-        .dark-mode .settings-dropdown,
         .dark-mode .language-dropdown {
           background: #1e293b;
           border: 1px solid #334155;
@@ -813,7 +685,7 @@ const HeaderBar = ({
 
         /* Mobile Dropdown Positioning */
         @media (max-width: 768px) {
-          .notification-dropdown, .settings-dropdown, .language-dropdown, .profile-dropdown {
+          .notification-dropdown, .language-dropdown, .profile-dropdown {
             position: fixed;
             top: 70px !important;
             left: 1.5rem !important;
@@ -834,7 +706,7 @@ const HeaderBar = ({
         }
 
         @media (max-width: 480px) {
-          .notification-dropdown, .settings-dropdown, .language-dropdown, .profile-dropdown {
+          .notification-dropdown, .language-dropdown, .profile-dropdown {
             left: 1rem !important;
             right: 1rem !important;
             top: 65px !important;
@@ -1030,87 +902,6 @@ const HeaderBar = ({
         .language-name {
           font-size: 0.85rem;
           opacity: 0.8;
-        }
-
-        .settings-option {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          margin-bottom: 1.25rem;
-        }
-
-        .settings-label {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          font-weight: 600;
-          color: #1e293b;
-          font-size: 1rem;
-        }
-
-        .dark-mode .settings-label {
-          color: #e2e8f0;
-        }
-
-        .theme-toggle {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-
-        .language-preview {
-          font-size: 1rem;
-          color: #64748b;
-          font-weight: 500;
-        }
-
-        .dark-mode .language-preview {
-          color: #94a3b8;
-        }
-
-        .switch {
-          position: relative;
-          display: inline-block;
-          width: 44px;
-          height: 24px;
-        }
-
-        .switch input {
-          opacity: 0;
-          width: 0;
-          height: 0;
-        }
-
-        .slider {
-          position: absolute;
-          cursor: pointer;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background-color: #ccc;
-          transition: 0.4s;
-          border-radius: 24px;
-        }
-
-        .slider:before {
-          position: absolute;
-          content: "";
-          height: 20px;
-          width: 20px;
-          left: 2px;
-          bottom: 2px;
-          background-color: white;
-          transition: 0.4s;
-          border-radius: 50%;
-        }
-
-        input:checked + .slider {
-          background-color: #667eea;
-        }
-
-        input:checked + .slider:before {
-          transform: translateX(20px);
         }
 
         /* Mobile Menu Button */
